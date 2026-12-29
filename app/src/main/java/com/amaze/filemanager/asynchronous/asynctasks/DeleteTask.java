@@ -46,7 +46,7 @@ import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstan
 import com.amaze.filemanager.ui.notifications.NotificationConstants;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.cloudrail.si.interfaces.CloudStorage;
+import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.app.NotificationManager;
 import android.content.Context;

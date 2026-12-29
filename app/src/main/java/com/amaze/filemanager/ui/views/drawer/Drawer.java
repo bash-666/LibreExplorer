@@ -39,21 +39,16 @@ import com.amaze.filemanager.BuildConfig;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.adapters.data.StorageDirectoryParcelable;
 import com.amaze.filemanager.application.AppConfig;
-import com.amaze.filemanager.database.CloudHandler;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.fileoperations.filesystem.usb.SingletonUsbOtg;
 import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.RootHelper;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.ui.ExtensionsKt;
-import com.amaze.filemanager.ui.activities.AboutActivity;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.activities.PreferencesActivity;
-import com.amaze.filemanager.ui.activities.UtilitiesAliasActivity;
 import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
 import com.amaze.filemanager.ui.fragments.AppsListFragment;
-import com.amaze.filemanager.ui.fragments.CloudSheetFragment;
 import com.amaze.filemanager.ui.fragments.FtpServerFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.QuickAccessesPrefsFragment;
@@ -62,18 +57,11 @@ import com.amaze.filemanager.utils.Billing;
 import com.amaze.filemanager.utils.BookSorter;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.ScreenUtils;
 import com.amaze.filemanager.utils.TinyDB;
 import com.amaze.filemanager.utils.Utils;
-import com.cloudrail.si.interfaces.CloudStorage;
-import com.cloudrail.si.services.Box;
-import com.cloudrail.si.services.Dropbox;
-import com.cloudrail.si.services.GoogleDrive;
-import com.cloudrail.si.services.OneDrive;
 import com.google.android.material.navigation.NavigationView;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -351,73 +339,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       }
     }
 
-    ArrayList<String[]> accountAuthenticationList = new ArrayList<>();
-
-    if (CloudSheetFragment.isCloudProviderAvailable(mainActivity)) {
-      for (CloudStorage cloudStorage : dataUtils.getAccounts()) {
-        @DrawableRes int deleteIcon = R.drawable.ic_delete_grey_24dp;
-
-        if (cloudStorage instanceof Dropbox) {
-          addNewItem(
-              menu,
-              CLOUDS_GROUP,
-              order++,
-              CloudHandler.CLOUD_NAME_DROPBOX,
-              new MenuMetadata(CloudHandler.CLOUD_PREFIX_DROPBOX + "/", false),
-              R.drawable.ic_dropbox_white_24dp,
-              deleteIcon);
-
-          accountAuthenticationList.add(
-              new String[] {
-                CloudHandler.CLOUD_NAME_DROPBOX, CloudHandler.CLOUD_PREFIX_DROPBOX + "/",
-              });
-        } else if (cloudStorage instanceof Box) {
-          addNewItem(
-              menu,
-              CLOUDS_GROUP,
-              order++,
-              CloudHandler.CLOUD_NAME_BOX,
-              new MenuMetadata(CloudHandler.CLOUD_PREFIX_BOX + "/", false),
-              R.drawable.ic_box_white_24dp,
-              deleteIcon);
-
-          accountAuthenticationList.add(
-              new String[] {
-                CloudHandler.CLOUD_NAME_BOX, CloudHandler.CLOUD_PREFIX_BOX + "/",
-              });
-        } else if (cloudStorage instanceof OneDrive) {
-          addNewItem(
-              menu,
-              CLOUDS_GROUP,
-              order++,
-              CloudHandler.CLOUD_NAME_ONE_DRIVE,
-              new MenuMetadata(CloudHandler.CLOUD_PREFIX_ONE_DRIVE + "/", false),
-              R.drawable.ic_onedrive_white_24dp,
-              deleteIcon);
-
-          accountAuthenticationList.add(
-              new String[] {
-                CloudHandler.CLOUD_NAME_ONE_DRIVE, CloudHandler.CLOUD_PREFIX_ONE_DRIVE + "/",
-              });
-        } else if (cloudStorage instanceof GoogleDrive) {
-          addNewItem(
-              menu,
-              CLOUDS_GROUP,
-              order++,
-              CloudHandler.CLOUD_NAME_GOOGLE_DRIVE,
-              new MenuMetadata(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE + "/", false),
-              R.drawable.ic_google_drive_white_24dp,
-              deleteIcon);
-
-          accountAuthenticationList.add(
-              new String[] {
-                CloudHandler.CLOUD_NAME_GOOGLE_DRIVE, CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE + "/",
-              });
-        }
-      }
-      Collections.sort(accountAuthenticationList, new BookSorter());
-    }
-
     if (mainActivity.getBoolean(PREFERENCE_SHOW_SIDEBAR_FOLDERS)) {
       if (dataUtils.getBooks().size() > 0) {
 
@@ -541,53 +462,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         R.drawable.ic_ftp_white_24dp,
         null);
 
-    addNewItem(
-        menu,
-        LASTGROUP,
-        order++,
-        R.string.wifip2p,
-        new MenuMetadata(
-            () -> {
-              boolean isAUInstalled =
-                  PackageUtils.Companion.appInstalledOrNot(
-                      AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
-              if (isAUInstalled) {
-                try {
-                  Utils.openURL("amaze://teamamaze.xyz/transfer", mainActivity);
-                } catch (ActivityNotFoundException e) {
-                  mainActivity.startActivity(
-                      new Intent(mainActivity, UtilitiesAliasActivity.class));
-                }
-              } else {
-                mainActivity.startActivity(new Intent(mainActivity, UtilitiesAliasActivity.class));
-              }
-            }),
-        R.drawable.ic_round_connect_without_contact_24,
-        null);
 
-    addNewItem(
-        menu,
-        LASTGROUP,
-        order++,
-        R.string.analyse_storage,
-        new MenuMetadata(
-            () -> {
-              boolean isAUInstalled =
-                  PackageUtils.Companion.appInstalledOrNot(
-                      AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
-              if (isAUInstalled) {
-                try {
-                  Utils.openURL("amaze://teamamaze.xyz/analyse", mainActivity);
-                } catch (ActivityNotFoundException e) {
-                  mainActivity.startActivity(
-                      new Intent(mainActivity, UtilitiesAliasActivity.class));
-                }
-              } else {
-                mainActivity.startActivity(new Intent(mainActivity, UtilitiesAliasActivity.class));
-              }
-            }),
-        R.drawable.ic_round_analytics_24,
-        null);
 
     // initially load trash bin items with "7" but ones listed they're referred as
     // @link{OpenMode.TRASH_BIN}
@@ -820,15 +695,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
           FileUtils.checkForPath(mainActivity, meta.path, mainActivity.isRootExplorer());
         }
 
-        if (dataUtils.getAccounts().size() > 0
-            && (meta.path.startsWith(CloudHandler.CLOUD_PREFIX_BOX)
-                || meta.path.startsWith(CloudHandler.CLOUD_PREFIX_DROPBOX)
-                || meta.path.startsWith(CloudHandler.CLOUD_PREFIX_ONE_DRIVE)
-                || meta.path.startsWith(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE))) {
-          // we have cloud accounts, try see if token is expired or not
-          CloudUtil.checkToken(meta.path, mainActivity);
-        }
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
             && (meta.path.contains(OTGUtil.PREFIX_OTG)
                 || meta.path.startsWith(OTGUtil.PREFIX_MEDIA_REMOVABLE))
@@ -884,7 +750,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         break;
         // not to remove the first bookmark (storage) and permanent bookmarks
       case SERVERS_GROUP:
-      case CLOUDS_GROUP:
       case FOLDERS_GROUP:
         if (dataUtils.containsBooks(new String[] {title, path}) != -1) {
           mainActivity.renameBookmark(title, path);
@@ -894,18 +759,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
             || path.startsWith(FTP_URI_PREFIX)
             || path.startsWith(FTPS_URI_PREFIX)) {
           mainActivity.showSftpDialog(title, path, true);
-        } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_DROPBOX)) {
-          GeneralDialogCreation.showCloudDialog(
-              mainActivity, mainActivity.getAppTheme(), OpenMode.DROPBOX);
-        } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE)) {
-          GeneralDialogCreation.showCloudDialog(
-              mainActivity, mainActivity.getAppTheme(), OpenMode.GDRIVE);
-        } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_BOX)) {
-          GeneralDialogCreation.showCloudDialog(
-              mainActivity, mainActivity.getAppTheme(), OpenMode.BOX);
-        } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_ONE_DRIVE)) {
-          GeneralDialogCreation.showCloudDialog(
-              mainActivity, mainActivity.getAppTheme(), OpenMode.ONEDRIVE);
         }
     }
   }

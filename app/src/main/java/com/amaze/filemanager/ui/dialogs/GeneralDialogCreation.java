@@ -51,7 +51,6 @@ import com.amaze.filemanager.asynchronous.asynctasks.TaskKt;
 import com.amaze.filemanager.asynchronous.asynctasks.hashcalculator.CalculateHashTask;
 import com.amaze.filemanager.database.SortHandler;
 import com.amaze.filemanager.database.models.explorer.Sort;
-import com.amaze.filemanager.databinding.DialogSigninWithGoogleBinding;
 import com.amaze.filemanager.fileoperations.exceptions.ShellNotRunningException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.filesystem.FileProperties;
@@ -942,41 +941,6 @@ public class GeneralDialogCreation {
     }
   }
 
-  public static void showCloudDialog(
-      final MainActivity mainActivity, AppTheme appTheme, final OpenMode openMode) {
-    int accentColor = mainActivity.getAccent();
-    final MaterialDialog.Builder builder = new MaterialDialog.Builder(mainActivity);
-
-    switch (openMode) {
-      case DROPBOX:
-        builder.title(mainActivity.getString(R.string.cloud_dropbox));
-        break;
-      case BOX:
-        builder.title(mainActivity.getString(R.string.cloud_box));
-        break;
-      case GDRIVE:
-        builder.title(mainActivity.getString(R.string.cloud_drive));
-        break;
-      case ONEDRIVE:
-        builder.title(mainActivity.getString(R.string.cloud_onedrive));
-        break;
-    }
-
-    builder.theme(appTheme.getMaterialDialogTheme());
-    builder.content(mainActivity.getString(R.string.cloud_remove));
-
-    builder.positiveText(mainActivity.getString(R.string.yes));
-    builder.positiveColor(accentColor);
-    builder.negativeText(mainActivity.getString(R.string.no));
-    builder.negativeColor(accentColor);
-
-    builder.onPositive((dialog, which) -> mainActivity.deleteConnection(openMode));
-
-    builder.onNegative((dialog, which) -> dialog.cancel());
-
-    builder.show();
-  }
-
   public static void showDecryptDialog(
       Context c,
       final MainActivity main,
@@ -1391,28 +1355,4 @@ public class GeneralDialogCreation {
         R.string.cancel);
   }
 
-  public static void showSignInWithGoogleDialog(@NonNull MainActivity mainActivity) {
-    View customView =
-        DialogSigninWithGoogleBinding.inflate(LayoutInflater.from(mainActivity)).getRoot();
-    int accentColor = mainActivity.getAccent();
-
-    MaterialDialog dialog =
-        new MaterialDialog.Builder(mainActivity)
-            .customView(customView, false)
-            .title(R.string.signin_with_google_title)
-            .negativeText(android.R.string.cancel)
-            .negativeColor(accentColor)
-            .onNegative((dlg, which) -> dlg.dismiss())
-            .build();
-
-    customView
-        .findViewById(R.id.signin_with_google)
-        .setOnClickListener(
-            v -> {
-              mainActivity.addConnection(OpenMode.GDRIVE);
-              dialog.dismiss();
-            });
-
-    dialog.show();
-  }
 }

@@ -66,7 +66,7 @@ import com.amaze.filemanager.utils.OnFileFound;
 import com.amaze.filemanager.utils.Utils;
 import com.amaze.trashbin.TrashBin;
 import com.amaze.trashbin.TrashBinFile;
-import com.cloudrail.si.interfaces.CloudStorage;
+import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -950,10 +950,6 @@ public class LoadFilesListTask {
 
     if (context == null) {
       throw new CancellationException();
-    }
-
-    if (!CloudSheetFragment.isCloudProviderAvailable(context)) {
-      throw new CloudPluginException();
     }
 
     CloudUtil.getCloudFiles(path, cloudStorage, openMode, fileFoundCallback);

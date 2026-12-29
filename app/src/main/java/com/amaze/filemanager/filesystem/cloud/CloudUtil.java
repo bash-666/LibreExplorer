@@ -44,8 +44,8 @@ import com.amaze.filemanager.ui.icons.MimeTypes;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.OnFileFound;
-import com.cloudrail.si.interfaces.CloudStorage;
-import com.cloudrail.si.types.CloudMetaData;
+import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
+import com.amaze.filemanager.cloudlegacy.types.CloudMetaData;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;

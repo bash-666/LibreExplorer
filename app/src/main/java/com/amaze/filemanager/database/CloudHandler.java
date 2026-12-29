@@ -60,8 +60,6 @@ public class CloudHandler {
 
   public void addEntry(CloudEntry cloudEntry) throws CloudPluginException {
 
-    if (!CloudSheetFragment.isCloudProviderAvailable(context)) throw new CloudPluginException();
-
     database.cloudEntryDao().insert(cloudEntry).subscribeOn(Schedulers.io()).subscribe();
   }
 
@@ -87,14 +85,10 @@ public class CloudHandler {
   public void updateEntry(OpenMode serviceType, CloudEntry newCloudEntry)
       throws CloudPluginException {
 
-    if (!CloudSheetFragment.isCloudProviderAvailable(context)) throw new CloudPluginException();
-
     database.cloudEntryDao().update(newCloudEntry).subscribeOn(Schedulers.io()).subscribe();
   }
 
   public CloudEntry findEntry(OpenMode serviceType) throws CloudPluginException {
-
-    if (!CloudSheetFragment.isCloudProviderAvailable(context)) throw new CloudPluginException();
 
     try {
       return database
@@ -110,8 +104,6 @@ public class CloudHandler {
   }
 
   public List<CloudEntry> getAllEntries() throws CloudPluginException {
-
-    if (!CloudSheetFragment.isCloudProviderAvailable(context)) throw new CloudPluginException();
     return database.cloudEntryDao().list().subscribeOn(Schedulers.io()).blockingGet();
   }
 }

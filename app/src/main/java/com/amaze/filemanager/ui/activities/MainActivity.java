@@ -71,27 +71,21 @@ import org.slf4j.LoggerFactory;
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.afollestad.materialdialogs.folderselector.FolderChooserDialog;
-import com.amaze.filemanager.BuildConfig;
 import com.amaze.filemanager.LogHelper;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.adapters.data.LayoutElementParcelable;
 import com.amaze.filemanager.adapters.data.StorageDirectoryParcelable;
 import com.amaze.filemanager.application.AppConfig;
 import com.amaze.filemanager.asynchronous.SaveOnDataUtilsChange;
-import com.amaze.filemanager.asynchronous.asynctasks.CloudLoaderAsyncTask;
 import com.amaze.filemanager.asynchronous.asynctasks.DeleteTask;
 import com.amaze.filemanager.asynchronous.asynctasks.TaskKt;
 import com.amaze.filemanager.asynchronous.asynctasks.movecopy.MoveFilesTask;
 import com.amaze.filemanager.asynchronous.management.ServiceWatcherUtil;
 import com.amaze.filemanager.asynchronous.services.CopyService;
-import com.amaze.filemanager.database.CloudContract;
-import com.amaze.filemanager.database.CloudHandler;
 import com.amaze.filemanager.database.SortHandler;
 import com.amaze.filemanager.database.TabHandler;
 import com.amaze.filemanager.database.UtilsHandler;
 import com.amaze.filemanager.database.models.OperationData;
-import com.amaze.filemanager.database.models.explorer.CloudEntry;
-import com.amaze.filemanager.fileoperations.exceptions.CloudPluginException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.fileoperations.filesystem.StorageNaming;
 import com.amaze.filemanager.fileoperations.filesystem.usb.SingletonUsbOtg;
@@ -107,7 +101,6 @@ import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.filesystem.ftp.NetCopyClientConnectionPool;
 import com.amaze.filemanager.filesystem.ftp.NetCopyConnectionInfo;
 import com.amaze.filemanager.filesystem.ssh.SshClientUtils;
-import com.amaze.filemanager.ui.ExtensionsKt;
 import com.amaze.filemanager.ui.activities.superclasses.PermissionsActivity;
 import com.amaze.filemanager.ui.dialogs.AlertDialog;
 import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
@@ -122,7 +115,6 @@ import com.amaze.filemanager.ui.dialogs.SmbConnectDialog.SmbConnectionListener;
 import com.amaze.filemanager.ui.drag.TabFragmentBottomDragListener;
 import com.amaze.filemanager.ui.fragments.AppsListFragment;
 import com.amaze.filemanager.ui.fragments.CloudSheetFragment;
-import com.amaze.filemanager.ui.fragments.CloudSheetFragment.CloudConnectionCallbacks;
 import com.amaze.filemanager.ui.fragments.CompressedExplorerFragment;
 import com.amaze.filemanager.ui.fragments.FtpServerFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
@@ -142,10 +134,8 @@ import com.amaze.filemanager.utils.GenericExtKt;
 import com.amaze.filemanager.utils.MainActivityActionMode;
 import com.amaze.filemanager.utils.MainActivityHelper;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.PreferenceUtils;
 import com.amaze.filemanager.utils.Utils;
-import com.cloudrail.si.CloudRail;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
@@ -160,18 +150,15 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
-import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.Configuration;
-import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.hardware.usb.UsbManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -199,9 +186,6 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
 
 import io.reactivex.Completable;
 import io.reactivex.CompletableObserver;
@@ -218,8 +202,6 @@ import kotlin.text.Charsets;
 public class MainActivity extends PermissionsActivity
     implements SmbConnectionListener,
         BookmarkCallback,
-        CloudConnectionCallbacks,
-        LoaderManager.LoaderCallbacks<Cursor>,
         FolderChooserDialog.FolderCallback,
         Function0<Unit> {
 
@@ -283,22 +265,13 @@ public class MainActivity extends PermissionsActivity
 
   private SpeedDialOverlayLayout fabBgView;
   private UtilsHandler utilsHandler;
-  private CloudHandler cloudHandler;
-  private CloudLoaderAsyncTask cloudLoaderAsyncTask;
 
-  /**
-   * This is for a hack.
-   *
-   * @see MainActivity#onLoadFinished(Loader, Cursor)
-   */
-  private Cursor cloudCursorData = null;
 
   public static final int REQUEST_CODE_SAF = 223;
 
   public static final String KEY_INTENT_PROCESS_VIEWER = "openprocesses";
   public static final String TAG_INTENT_FILTER_FAILED_OPS = "failedOps";
   public static final String TAG_INTENT_FILTER_GENERAL = "general_communications";
-  public static final String ARGS_KEY_LOADER = "loader_cloud_args_service";
 
   /**
    * Broadcast which will be fired after every file operation, will denote list loading Registered
@@ -321,8 +294,6 @@ public class MainActivity extends PermissionsActivity
 
   public static final String ARGS_INTENT_ACTION_VIEW_APPLICATION_ALL = "application/*";
 
-  public static final String CLOUD_AUTHENTICATOR_GDRIVE = "android.intent.category.BROWSABLE";
-  public static final String CLOUD_AUTHENTICATOR_REDIRECT_URI = "com.amaze.filemanager:/auth";
 
   // the current visible tab, either 0 or 1
   public static int currentTab;
@@ -330,8 +301,6 @@ public class MainActivity extends PermissionsActivity
 
   private String scrollToFileName = null;
 
-  public static final int REQUEST_CODE_CLOUD_LIST_KEYS = 5463;
-  public static final int REQUEST_CODE_CLOUD_LIST_KEY = 5472;
 
   private PasteHelper pasteHelper;
   public MainActivityActionMode mainActivityActionMode;
@@ -367,28 +336,10 @@ public class MainActivity extends PermissionsActivity
 
     initialiseViews();
     utilsHandler = AppConfig.getInstance().getUtilsHandler();
-    cloudHandler = new CloudHandler(this, AppConfig.getInstance().getExplorerDatabase());
 
     initialiseFab(); // TODO: 7/12/2017 not init when actionIntent != null
     mainActivityHelper = new MainActivityHelper(this);
     mainActivityActionMode = new MainActivityActionMode(new WeakReference<>(MainActivity.this));
-
-    if (CloudSheetFragment.isCloudProviderAvailable(this)) {
-      try {
-        LoaderManager.getInstance(this).initLoader(REQUEST_CODE_CLOUD_LIST_KEYS, null, this);
-      } catch (Exception errorRaised) {
-        LOG.error("Error initializing cloud connections", errorRaised);
-        cloudHandler.clearAllCloudConnections();
-        AlertDialog.show(
-            this,
-            R.string.cloud_connection_credentials_cleared_msg,
-            R.string.cloud_connection_credentials_cleared,
-            android.R.string.ok,
-            null,
-            false);
-        LoaderManager.getInstance(this).initLoader(REQUEST_CODE_CLOUD_LIST_KEYS, null, this);
-      }
-    }
 
     path = intent.getStringExtra("path");
     openProcesses = intent.getBooleanExtra(KEY_INTENT_PROCESS_VIEWER, false);
@@ -434,12 +385,6 @@ public class MainActivity extends PermissionsActivity
               servers.addAll(utilsHandler.getSftpList());
               dataUtils.setServers(servers);
 
-              ExtensionsKt.updateAUAlias(
-                  this,
-                  !PackageUtils.Companion.appInstalledOrNot(
-                          AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager())
-                      && !getBoolean(
-                          PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS));
             })
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
@@ -656,7 +601,7 @@ public class MainActivity extends PermissionsActivity
         if (uri != null) {
 
           path = Utils.sanitizeInput(FileUtils.fromContentUri(uri).getAbsolutePath());
-          scrollToFileName = intent.getStringExtra("com.amaze.fileutilities.AFM_LOCATE_FILE_NAME");
+          scrollToFileName = intent.getStringExtra("AFM_LOCATE_FILE_NAME");
         } else {
           // no data field, open home for the tab in later processing
           path = null;
@@ -2053,14 +1998,6 @@ public class MainActivity extends PermissionsActivity
       if (failedOps != null) {
         mainActivityHelper.showFailedOperationDialog(failedOps, this);
       }
-    } else if (i.getCategories() != null
-        && i.getCategories().contains(CLOUD_AUTHENTICATOR_GDRIVE)) {
-      // we used an external authenticator instead of APIs. Probably for Google Drive
-      CloudRail.setAuthenticationResponse(intent);
-      if (intent.getAction() != null) {
-        checkForExternalIntent(intent);
-        invalidateFragmentAndBundle(null, false);
-      }
     } else if ((openProcesses = i.getBooleanExtra(KEY_INTENT_PROCESS_VIEWER, false))) {
       FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
       transaction.replace(
@@ -2286,161 +2223,12 @@ public class MainActivity extends PermissionsActivity
         .subscribe(() -> drawer.refreshDrawer());
   }
 
-  @Override
-  public void addConnection(OpenMode service) {
-    try {
-      if (cloudHandler.findEntry(service) != null) {
-        // cloud entry already exists
-        Toast.makeText(
-                this, getResources().getString(R.string.connection_exists), Toast.LENGTH_LONG)
-            .show();
-      } else if (BuildConfig.IS_VERSION_FDROID) {
-        Toast.makeText(
-                this, getResources().getString(R.string.cloud_error_fdroid), Toast.LENGTH_LONG)
-            .show();
-      } else {
-        Toast.makeText(
-                MainActivity.this,
-                getResources().getString(R.string.please_wait),
-                Toast.LENGTH_LONG)
-            .show();
-        Bundle args = new Bundle();
-        args.putInt(ARGS_KEY_LOADER, service.ordinal());
+  /** Cloud plugin connections were removed; kept as a no-op for legacy callers. */
+  public void addConnection(OpenMode service) {}
 
-        // check if we already had done some work on the loader
-        Loader loader = getSupportLoaderManager().getLoader(REQUEST_CODE_CLOUD_LIST_KEY);
-        if (loader != null && loader.isStarted()) {
-
-          // making sure that loader is not started
-          getSupportLoaderManager().destroyLoader(REQUEST_CODE_CLOUD_LIST_KEY);
-        }
-
-        getSupportLoaderManager().initLoader(REQUEST_CODE_CLOUD_LIST_KEY, args, this);
-      }
-    } catch (CloudPluginException e) {
-      LOG.warn("failure when adding cloud plugin connections", e);
-      Toast.makeText(this, getResources().getString(R.string.cloud_error_plugin), Toast.LENGTH_LONG)
-          .show();
-    }
-  }
-
-  @Override
   public void deleteConnection(OpenMode service) {
-    cloudHandler.clear(service);
     dataUtils.removeAccount(service);
-
     runOnUiThread(drawer::refreshDrawer);
-  }
-
-  @NonNull
-  @Override
-  public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-    Uri uri =
-        Uri.withAppendedPath(
-            Uri.parse("content://" + CloudContract.PROVIDER_AUTHORITY), "/keys.db/secret_keys");
-
-    String[] projection =
-        new String[] {
-          CloudContract.COLUMN_ID,
-          CloudContract.COLUMN_CLIENT_ID,
-          CloudContract.COLUMN_CLIENT_SECRET_KEY
-        };
-
-    switch (id) {
-      case REQUEST_CODE_CLOUD_LIST_KEY:
-        Uri uriAppendedPath = uri;
-        switch (OpenMode.getOpenMode(args.getInt(ARGS_KEY_LOADER, 2))) {
-          case GDRIVE:
-            uriAppendedPath = ContentUris.withAppendedId(uri, 2);
-            break;
-          case DROPBOX:
-            uriAppendedPath = ContentUris.withAppendedId(uri, 3);
-            break;
-          case BOX:
-            uriAppendedPath = ContentUris.withAppendedId(uri, 4);
-            break;
-          case ONEDRIVE:
-            uriAppendedPath = ContentUris.withAppendedId(uri, 5);
-            break;
-        }
-        return new CursorLoader(this, uriAppendedPath, projection, null, null, null);
-      case REQUEST_CODE_CLOUD_LIST_KEYS:
-        // we need a list of all secret keys
-
-        try {
-          List<CloudEntry> cloudEntries = cloudHandler.getAllEntries();
-
-          // we want keys for services saved in database, and the cloudrail app key which
-          // is at index 1
-          String ids[] = new String[cloudEntries.size() + 1];
-
-          ids[0] = 1 + "";
-          for (int i = 1; i <= cloudEntries.size(); i++) {
-
-            // we need to get only those cloud details which user wants
-            switch (cloudEntries.get(i - 1).getServiceType()) {
-              case GDRIVE:
-                ids[i] = 2 + "";
-                break;
-              case DROPBOX:
-                ids[i] = 3 + "";
-                break;
-              case BOX:
-                ids[i] = 4 + "";
-                break;
-              case ONEDRIVE:
-                ids[i] = 5 + "";
-                break;
-            }
-          }
-          return new CursorLoader(this, uri, projection, CloudContract.COLUMN_ID, ids, null);
-        } catch (CloudPluginException e) {
-          LOG.warn("failure when fetching cloud connections", e);
-          Toast.makeText(
-                  this, getResources().getString(R.string.cloud_error_plugin), Toast.LENGTH_LONG)
-              .show();
-        }
-      default:
-        Uri undefinedUriAppendedPath = ContentUris.withAppendedId(uri, 7);
-        return new CursorLoader(this, undefinedUriAppendedPath, projection, null, null, null);
-    }
-  }
-
-  @Override
-  public void onLoadFinished(Loader<Cursor> loader, final Cursor data) {
-    if (data == null) {
-      Toast.makeText(
-              this,
-              getResources().getString(R.string.cloud_error_failed_restart),
-              Toast.LENGTH_LONG)
-          .show();
-      return;
-    }
-
-    /*
-     * This is hack for repeated calls to onLoadFinished(),
-     * we take the Cursor provided to check if the function
-     * has already been called on it.
-     *
-     * TODO: find a fix for repeated callbacks to onLoadFinished()
-     */
-    if (cloudCursorData == null
-        || cloudCursorData == data
-        || data.isClosed()
-        || cloudCursorData.isClosed()) return;
-    cloudCursorData = data;
-
-    if (cloudLoaderAsyncTask != null
-        && cloudLoaderAsyncTask.getStatus() == AsyncTask.Status.RUNNING) {
-      return;
-    }
-    cloudLoaderAsyncTask = new CloudLoaderAsyncTask(this, cloudHandler, cloudCursorData);
-    cloudLoaderAsyncTask.execute();
-  }
-
-  @Override
-  public void onLoaderReset(Loader<Cursor> loader) {
-    // For passing code check
   }
 
   public void initCornersDragListener(boolean destroy, boolean shouldInvokeLeftAndRight) {

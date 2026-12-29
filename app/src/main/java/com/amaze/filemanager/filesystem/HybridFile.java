@@ -96,8 +96,8 @@ import com.amaze.filemanager.utils.Utils;
 import com.amaze.filemanager.utils.smb.SmbUtil;
 import com.amaze.trashbin.TrashBin;
 import com.amaze.trashbin.TrashBinFile;
-import com.cloudrail.si.interfaces.CloudStorage;
-import com.cloudrail.si.types.SpaceAllocation;
+import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
+import com.amaze.filemanager.cloudlegacy.types.SpaceAllocation;
 
 import android.content.ContentResolver;
 import android.content.Context;

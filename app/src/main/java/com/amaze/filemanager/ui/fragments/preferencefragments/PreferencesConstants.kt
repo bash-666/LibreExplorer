@@ -78,7 +78,6 @@ object PreferencesConstants {
     const val PREFERENCE_TEXTEDITOR_NEWSTACK = "texteditor_newstack"
     const val PREFERENCE_DELETE_CONFIRMATION = "delete_confirmation"
     const val PREFERENCE_DELETE_PERMANENTLY_WITHOUT_CONFIRMATION = "delete_permanently_without_confirmation"
-    const val PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS = "disable_player_intent_filters"
     const val PREFERENCE_TRASH_BIN_RETENTION_NUM_OF_FILES = "retention_num_of_files"
     const val PREFERENCE_TRASH_BIN_RETENTION_DAYS = "retention_days"
     const val PREFERENCE_TRASH_BIN_RETENTION_BYTES = "retention_bytes"

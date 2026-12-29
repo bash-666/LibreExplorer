@@ -51,7 +51,7 @@ import com.amaze.filemanager.filesystem.ssh.SFtpClientTemplate;
 import com.amaze.filemanager.filesystem.ssh.SshClientUtils;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.cloudrail.si.interfaces.CloudStorage;
+import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.content.Context;
 import android.content.Intent;

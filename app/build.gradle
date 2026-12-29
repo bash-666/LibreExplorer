@@ -209,7 +209,6 @@ dependencies {
     implementation libs.libsu.core
     implementation libs.libsu.io
 
-    playImplementation libs.cloudrail.si.android
     playImplementation libs.junrar
     playImplementation libs.google.play.billing
 

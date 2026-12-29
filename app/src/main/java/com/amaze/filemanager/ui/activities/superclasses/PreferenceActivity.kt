@@ -28,7 +28,6 @@ import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstan
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_CHANGEPATHS
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COLORED_NAVIGATION
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COLORIZE_ICONS
-import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_ENABLE_MARQUEE_FILENAME
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_NEED_TO_SET_HOME
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_ROOTMODE
@@ -90,7 +89,6 @@ open class PreferenceActivity : BasicActivity() {
                 PREFERENCE_TEXTEDITOR_NEWSTACK,
                 PREFERENCE_CHANGEPATHS,
                 PREFERENCE_ROOT_LEGACY_LISTING,
-                PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS,
                 -> false
                 PREFERENCE_SHOW_FILE_SIZE,
                 PREFERENCE_SHOW_DIVIDERS,

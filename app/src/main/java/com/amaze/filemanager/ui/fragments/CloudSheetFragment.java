@@ -20,13 +20,9 @@
 
 package com.amaze.filemanager.ui.fragments;
 
-import com.amaze.filemanager.BuildConfig;
 import com.amaze.filemanager.R;
-import com.amaze.filemanager.database.CloudContract;
 import com.amaze.filemanager.databinding.FragmentSheetCloudBinding;
-import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.ui.activities.MainActivity;
-import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
 import com.amaze.filemanager.ui.dialogs.SftpConnectDialog;
 import com.amaze.filemanager.ui.dialogs.SmbSearchDialog;
 import com.amaze.filemanager.ui.theme.AppTheme;
@@ -36,11 +32,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import android.app.Dialog;
-import android.content.ActivityNotFoundException;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -58,13 +49,7 @@ import androidx.annotation.Nullable;
 public class CloudSheetFragment extends BottomSheetDialogFragment implements View.OnClickListener {
 
   private View rootView;
-  private LinearLayout mSmbLayout,
-      mScpLayout,
-      mDropboxLayout,
-      mBoxLayout,
-      mGoogleDriveLayout,
-      mOnedriveLayout,
-      mGetCloudLayout;
+  private LinearLayout mSmbLayout, mScpLayout;
 
   public static final String TAG_FRAGMENT = "cloud_fragment";
 
@@ -107,50 +92,13 @@ public class CloudSheetFragment extends BottomSheetDialogFragment implements Vie
 
     mSmbLayout = rootView.findViewById(R.id.linear_layout_smb);
     mScpLayout = rootView.findViewById(R.id.linear_layout_scp);
-    mBoxLayout = rootView.findViewById(R.id.linear_layout_box);
-    mDropboxLayout = rootView.findViewById(R.id.linear_layout_dropbox);
-    mGoogleDriveLayout = rootView.findViewById(R.id.linear_layout_google_drive);
-    mOnedriveLayout = rootView.findViewById(R.id.linear_layout_onedrive);
-    mGetCloudLayout = rootView.findViewById(R.id.linear_layout_get_cloud);
 
-    if (isCloudProviderAvailable(getContext())) {
 
-      mBoxLayout.setVisibility(View.VISIBLE);
-      mDropboxLayout.setVisibility(View.VISIBLE);
-      mGoogleDriveLayout.setVisibility(View.VISIBLE);
-      mOnedriveLayout.setVisibility(View.VISIBLE);
-      mGetCloudLayout.setVisibility(View.GONE);
-    }
-
-    if (BuildConfig.IS_VERSION_FDROID) {
-      mBoxLayout.setVisibility(View.GONE);
-      mDropboxLayout.setVisibility(View.GONE);
-      mGoogleDriveLayout.setVisibility(View.GONE);
-      mOnedriveLayout.setVisibility(View.GONE);
-      mGetCloudLayout.setVisibility(View.GONE);
-    }
 
     mSmbLayout.setOnClickListener(this);
     mScpLayout.setOnClickListener(this);
-    mBoxLayout.setOnClickListener(this);
-    mDropboxLayout.setOnClickListener(this);
-    mGoogleDriveLayout.setOnClickListener(this);
-    mOnedriveLayout.setOnClickListener(this);
-    mGetCloudLayout.setOnClickListener(this);
 
     dialog.setContentView(rootView);
-  }
-
-  /** Determines whether cloud provider is installed or not */
-  public static final boolean isCloudProviderAvailable(Context context) {
-
-    PackageManager pm = context.getPackageManager();
-    try {
-      pm.getPackageInfo(CloudContract.APP_PACKAGE_NAME, PackageManager.GET_ACTIVITIES);
-      return true;
-    } catch (PackageManager.NameNotFoundException e) {
-      return false;
-    }
   }
 
   @Override
@@ -166,31 +114,9 @@ public class CloudSheetFragment extends BottomSheetDialogFragment implements Vie
       args.putBoolean("edit", false);
       sftpConnectDialog.setArguments(args);
       sftpConnectDialog.show(getFragmentManager(), "tab");
-    } else if (v.getId() == R.id.linear_layout_box) {
-      ((MainActivity) requireActivity()).addConnection(OpenMode.BOX);
-    } else if (v.getId() == R.id.linear_layout_dropbox) {
-      ((MainActivity) requireActivity()).addConnection(OpenMode.DROPBOX);
-    } else if (v.getId() == R.id.linear_layout_google_drive) {
-      GeneralDialogCreation.showSignInWithGoogleDialog((MainActivity) requireActivity());
-    } else if (v.getId() == R.id.linear_layout_onedrive) {
-      ((MainActivity) getActivity()).addConnection(OpenMode.ONEDRIVE);
-    } else if (v.getId() == R.id.linear_layout_get_cloud) {
-      Intent cloudPluginIntent = new Intent(Intent.ACTION_VIEW);
-      cloudPluginIntent.setData(Uri.parse(getString(R.string.cloud_plugin_google_play_uri)));
-      try {
-        startActivity(cloudPluginIntent);
-      } catch (ActivityNotFoundException ifGooglePlayIsNotInstalled) {
-        cloudPluginIntent.setData(Uri.parse(getString(R.string.cloud_plugin_google_play_web_uri)));
-        startActivity(cloudPluginIntent);
-      }
     }
     // dismiss this sheet dialog
     dismiss();
   }
 
-  public interface CloudConnectionCallbacks {
-    void addConnection(OpenMode service);
-
-    void deleteConnection(OpenMode service);
-  }
 }

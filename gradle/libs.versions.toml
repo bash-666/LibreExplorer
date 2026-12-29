@@ -51,7 +51,6 @@ mockito = "5.23.0"
 mockitoInline = "5.2.0"
 mockitoKotlin = "6.3.0"
 androidBilling = "9.1.0"
-cloudrailSiAndroid = "2.22.4"
 junrar = "8.1.1"
 vectordrawableAnimated = "1.2.0"
 xz = "1.12"
@@ -124,7 +123,6 @@ apache-ftpserver-core = { module = "org.apache.ftpserver:ftpserver-core", versio
 
 google-play-billing = { module = "com.android.billingclient:billing", version.ref = "androidBilling" }
 
-cloudrail-si-android = { module = "com.cloudrail:cloudrail-si-android", version.ref = "cloudrailSiAndroid" }
 
 concurrent-trees = { module = "com.github.npgall:concurrent-trees", version.ref = "concurrentTrees" }
 
