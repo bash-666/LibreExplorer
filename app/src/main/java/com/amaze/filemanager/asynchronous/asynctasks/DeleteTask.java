@@ -36,7 +36,6 @@ import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.HybridFileParcelable;
 import com.amaze.filemanager.filesystem.SafRootHolder;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.CryptUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.filesystem.files.MediaConnectionUtils;
@@ -44,9 +43,7 @@ import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.fragments.CompressedExplorerFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
 import com.amaze.filemanager.ui.notifications.NotificationConstants;
-import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.app.NotificationManager;
 import android.content.Context;
@@ -71,7 +68,6 @@ public class DeleteTask
   private CompressedExplorerFragment compressedExplorerFragment;
 
   private boolean doDeletePermanently;
-  private final DataUtils dataUtils = DataUtils.getInstance();
 
   public DeleteTask(@NonNull Context applicationContext, @NonNull boolean doDeletePermanently) {
     this.applicationContext = applicationContext.getApplicationContext();
@@ -174,19 +170,6 @@ public class DeleteTask
                 OpenMode.DOCUMENT_FILE,
                 false);
         wasDeleted = documentFile.delete();
-        break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        CloudStorage cloudStorage = dataUtils.getAccount(file.getMode());
-        try {
-          cloudStorage.delete(CloudUtil.stripPath(file.getMode(), file.getPath()));
-          wasDeleted = true;
-        } catch (Exception e) {
-          LOG.warn("failed to delete cloud files", e);
-          wasDeleted = false;
-        }
         break;
       default:
         try {

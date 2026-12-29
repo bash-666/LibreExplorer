@@ -42,7 +42,6 @@ import com.amaze.filemanager.application.AppConfig;
 import com.amaze.filemanager.asynchronous.asynctasks.DeleteTask;
 import com.amaze.filemanager.asynchronous.management.ServiceWatcherUtil;
 import com.amaze.filemanager.asynchronous.services.ZipService;
-import com.amaze.filemanager.database.CloudHandler;
 import com.amaze.filemanager.database.CryptHandler;
 import com.amaze.filemanager.database.models.explorer.EncryptedEntry;
 import com.amaze.filemanager.fileoperations.filesystem.FolderState;
@@ -726,22 +725,4 @@ public class MainActivityHelper {
     else return OTGUtil.PREFIX_OTG + path.substring(path.indexOf(":") + 1);
   }
 
-  public String parseCloudPath(OpenMode serviceType, String path) {
-    switch (serviceType) {
-      case DROPBOX:
-        if (path.contains(CloudHandler.CLOUD_PREFIX_DROPBOX)) return path;
-        else return CloudHandler.CLOUD_PREFIX_DROPBOX + path.substring(path.indexOf(":") + 1);
-      case BOX:
-        if (path.contains(CloudHandler.CLOUD_PREFIX_BOX)) return path;
-        else return CloudHandler.CLOUD_PREFIX_BOX + path.substring(path.indexOf(":") + 1);
-      case GDRIVE:
-        if (path.contains(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE)) return path;
-        else return CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE + path.substring(path.indexOf(":") + 1);
-      case ONEDRIVE:
-        if (path.contains(CloudHandler.CLOUD_PREFIX_ONE_DRIVE)) return path;
-        else return CloudHandler.CLOUD_PREFIX_ONE_DRIVE + path.substring(path.indexOf(":") + 1);
-      default:
-        return path;
-    }
-  }
 }

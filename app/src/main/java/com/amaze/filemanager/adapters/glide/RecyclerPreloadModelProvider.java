@@ -105,7 +105,7 @@ public class RecyclerPreloadModelProvider
           }
         }
       }
-    } else if (iconData.type == IconDataParcelable.IMAGE_FROMCLOUD) {
+    } else if (iconData.type == IconDataParcelable.IMAGE_FROMREMOTE) {
       requestBuilder = request.load(iconData.path).diskCacheStrategy(DiskCacheStrategy.NONE);
     } else {
       requestBuilder = request.load(iconData.image);

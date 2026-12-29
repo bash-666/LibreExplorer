@@ -160,8 +160,7 @@ class MainActivityActionMode(private val mainActivityReference: WeakReference<Ma
             }
 
             if (mainFragmentViewModel.openMode != OpenMode.FILE &&
-                mainFragmentViewModel.openMode != OpenMode.TRASH_BIN &&
-                !mainFragmentViewModel.getIsCloudOpenMode()
+                mainFragmentViewModel.openMode != OpenMode.TRASH_BIN
             ) {
                 hideOption(R.id.addshortcut, menu)
                 hideOption(R.id.compress, menu)
@@ -266,28 +265,16 @@ class MainActivityActionMode(private val mainActivityReference: WeakReference<Ma
                     } else {
                         mainActivity.currentMainFragment?.mainFragmentViewModel?.also {
                                 mainFragmentViewModel ->
-                            when (checkedItems[0].mode) {
-                                OpenMode.DROPBOX, OpenMode.BOX, OpenMode.GDRIVE,
-                                OpenMode.ONEDRIVE,
-                                ->
-                                    FileUtils.shareCloudFiles(
-                                        checkedItems,
-                                        checkedItems[0].mode,
-                                        mainActivity,
-                                    )
-                                else -> {
-                                    val arrayList = ArrayList<File>()
-                                    for (e in checkedItems) {
-                                        arrayList.add(File(e.desc))
-                                    }
-                                    FileUtils.shareFiles(
-                                        arrayList,
-                                        mainActivity,
-                                        mainActivity.utilsProvider.appTheme,
-                                        mainFragmentViewModel.accentColor,
-                                    )
-                                }
+                            val arrayList = ArrayList<File>()
+                            for (e in checkedItems) {
+                                arrayList.add(File(e.desc))
                             }
+                            FileUtils.shareFiles(
+                                arrayList,
+                                mainActivity,
+                                mainActivity.utilsProvider.appTheme,
+                                mainFragmentViewModel.accentColor,
+                            )
                         }
                     }
                     true

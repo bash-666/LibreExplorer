@@ -44,19 +44,16 @@ import com.amaze.filemanager.adapters.data.LayoutElementParcelable;
 import com.amaze.filemanager.application.AppConfig;
 import com.amaze.filemanager.database.SortHandler;
 import com.amaze.filemanager.database.UtilsHandler;
-import com.amaze.filemanager.fileoperations.exceptions.CloudPluginException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.filesystem.FileProperties;
 import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.HybridFileParcelable;
 import com.amaze.filemanager.filesystem.RootHelper;
 import com.amaze.filemanager.filesystem.SafRootHolder;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.FileListSorter;
 import com.amaze.filemanager.filesystem.files.sort.SortType;
 import com.amaze.filemanager.filesystem.root.ListFilesCommand;
 import com.amaze.filemanager.ui.activities.MainActivityViewModel;
-import com.amaze.filemanager.ui.fragments.CloudSheetFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.data.MainFragmentViewModel;
 import com.amaze.filemanager.utils.DataUtils;
@@ -66,7 +63,6 @@ import com.amaze.filemanager.utils.OnFileFound;
 import com.amaze.filemanager.utils.Utils;
 import com.amaze.trashbin.TrashBin;
 import com.amaze.trashbin.TrashBinFile;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -160,8 +156,7 @@ public class LoadFilesListTask {
   private @Nullable List<LayoutElementParcelable> loadOpenModeElements(
       @Nullable HybridFile hFile,
       @NonNull MainActivityViewModel mainActivityViewModel,
-      @NonNull MainFragment mainFragment)
-      throws CloudPluginException {
+      @NonNull MainFragment mainFragment) {
     final List<LayoutElementParcelable> list;
     switch (openmode) {
       case SMB:
@@ -182,12 +177,6 @@ public class LoadFilesListTask {
       case DOCUMENT_FILE:
         list = listDocumentFiles(mainActivityViewModel);
         openmode = OpenMode.DOCUMENT_FILE;
-        break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        list = listCloud(mainActivityViewModel);
         break;
       case ANDROID_DATA:
         list = listAppDataDirectories(path);
@@ -858,28 +847,6 @@ public class LoadFilesListTask {
     return list;
   }
 
-  private List<LayoutElementParcelable> listCloud(
-      @NonNull MainActivityViewModel mainActivityViewModel) throws CloudPluginException {
-    List<LayoutElementParcelable> list;
-    List<LayoutElementParcelable> cloudCache = mainActivityViewModel.getFromListCache(path);
-    if (cloudCache != null && !forceReload) {
-      list = cloudCache;
-    } else {
-      CloudStorage cloudStorage = dataUtils.getAccount(openmode);
-      list = new ArrayList<>();
-      listCloudInternal(
-          path,
-          cloudStorage,
-          openmode,
-          file -> {
-            LayoutElementParcelable elem = createListParcelables(file);
-            if (elem != null) list.add(elem);
-          });
-      mainActivityViewModel.putInCache(path, list);
-    }
-    return list;
-  }
-
   private List<LayoutElementParcelable> listDefault(
       @NonNull MainActivityViewModel mainActivityViewModel, @NonNull MainFragment mainFragment) {
     List<LayoutElementParcelable> list;
@@ -943,15 +910,4 @@ public class LoadFilesListTask {
         SafRootHolder.getUriRoot(), path, context, OpenMode.DOCUMENT_FILE, fileFound);
   }
 
-  private void listCloudInternal(
-      String path, CloudStorage cloudStorage, OpenMode openMode, OnFileFound fileFoundCallback)
-      throws CloudPluginException {
-    final Context context = this.context.get();
-
-    if (context == null) {
-      throw new CancellationException();
-    }
-
-    CloudUtil.getCloudFiles(path, cloudStorage, openMode, fileFoundCallback);
-  }
 }

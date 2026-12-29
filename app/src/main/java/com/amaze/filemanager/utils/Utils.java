@@ -272,10 +272,6 @@ public class Utils {
       case OTG:
         return OTGUtil.getDocumentFile(baseFile.getPath(), context, true).getUri();
       case SMB:
-      case DROPBOX:
-      case GDRIVE:
-      case ONEDRIVE:
-      case BOX:
         Toast.makeText(context, context.getString(R.string.smb_launch_error), Toast.LENGTH_LONG)
             .show();
         return null;

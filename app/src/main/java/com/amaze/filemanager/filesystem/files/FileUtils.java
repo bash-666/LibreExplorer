@@ -38,7 +38,6 @@ import org.slf4j.LoggerFactory;
 
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.amaze.filemanager.R;
-import com.amaze.filemanager.adapters.data.LayoutElementParcelable;
 import com.amaze.filemanager.application.AppConfig;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.fileoperations.filesystem.smbstreamer.Streamer;
@@ -46,7 +45,6 @@ import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.HybridFileParcelable;
 import com.amaze.filemanager.filesystem.Operations;
 import com.amaze.filemanager.filesystem.RootHelper;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.compressed.CompressedHelper;
 import com.amaze.filemanager.ui.activities.DatabaseViewerActivity;
 import com.amaze.filemanager.ui.activities.MainActivity;
@@ -62,8 +60,6 @@ import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.OnProgressUpdate;
 import com.amaze.filemanager.utils.PackageInstallValidation;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
-import com.amaze.filemanager.cloudlegacy.types.CloudMetaData;
 import com.googlecode.concurrenttrees.radix.ConcurrentRadixTree;
 import com.googlecode.concurrenttrees.radix.node.concrete.voidvalue.VoidValue;
 
@@ -78,7 +74,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.view.View;
 import android.widget.Toast;
@@ -169,24 +164,6 @@ public class FileUtils {
     }
   }
 
-  public static long folderSizeCloud(OpenMode openMode, CloudMetaData sourceFileMeta) {
-
-    DataUtils dataUtils = DataUtils.getInstance();
-    long length = 0;
-    CloudStorage cloudStorage = dataUtils.getAccount(openMode);
-    for (CloudMetaData metaData :
-        cloudStorage.getChildren(CloudUtil.stripPath(openMode, sourceFileMeta.getPath()))) {
-
-      if (metaData.getFolder()) {
-        length += folderSizeCloud(openMode, metaData);
-      } else {
-        length += metaData.getSize();
-      }
-    }
-
-    return length;
-  }
-
   /** Helper method to get size of an otg folder */
   public static long otgFolderSize(String path, final Context context) {
     final AtomicLong totalBytes = new AtomicLong(0);
@@ -261,57 +238,6 @@ public class FileUtils {
     // Animate the loading view to 0% opacity. After the animation ends,
     // set its visibility to GONE as an optimization step (it won't
     // participate in layout passes, etc.)
-  }
-
-  public static void shareCloudFile(String path, final OpenMode openMode, final Context context) {
-    new AsyncTask<String, Void, String>() {
-
-      @Override
-      protected String doInBackground(String... params) {
-        String shareFilePath = params[0];
-        CloudStorage cloudStorage = DataUtils.getInstance().getAccount(openMode);
-        return cloudStorage.createShareLink(CloudUtil.stripPath(openMode, shareFilePath));
-      }
-
-      @Override
-      protected void onPostExecute(String s) {
-        super.onPostExecute(s);
-
-        FileUtils.copyToClipboard(context, s);
-        Toast.makeText(context, context.getString(R.string.cloud_share_copied), Toast.LENGTH_LONG)
-            .show();
-      }
-    }.execute(path);
-  }
-
-  public static void shareCloudFiles(
-      ArrayList<LayoutElementParcelable> files, final OpenMode openMode, final Context context) {
-    String[] paths = new String[files.size()];
-    for (int i = 0; i < files.size(); i++) {
-      paths[i] = files.get(i).desc;
-    }
-    new AsyncTask<String, Void, String>() {
-      @Override
-      protected String doInBackground(String... params) {
-        CloudStorage cloudStorage = DataUtils.getInstance().getAccount(openMode);
-        StringBuilder links = new StringBuilder();
-        links.append(cloudStorage.createShareLink(CloudUtil.stripPath(openMode, params[0])));
-        for (int i = 1; i < params.length; i++) {
-          links.append('\n');
-          links.append(cloudStorage.createShareLink(CloudUtil.stripPath(openMode, params[i])));
-        }
-        return links.toString();
-      }
-
-      @Override
-      protected void onPostExecute(String s) {
-        super.onPostExecute(s);
-
-        FileUtils.copyToClipboard(context, s);
-        Toast.makeText(context, context.getString(R.string.cloud_share_copied), Toast.LENGTH_LONG)
-            .show();
-      }
-    }.execute(paths);
   }
 
   public static void shareFiles(
@@ -531,11 +457,6 @@ public class FileUtils {
   /** Method determines if there is something to go back to */
   public static boolean canGoBack(Context context, HybridFile currentFile) {
     switch (currentFile.getMode()) {
-        // we're on main thread and can't list the cloud files
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
       case OTG:
       case SFTP:
         return true;

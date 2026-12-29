@@ -911,9 +911,7 @@ public class MainFragment extends Fragment
     if (getBoolean(PREFERENCE_SHOW_GOBACK_BUTTON)
         && !"/".equals(mainFragmentViewModel.getCurrentPath())
         && (mainFragmentViewModel.getOpenMode() == OpenMode.FILE
-            || mainFragmentViewModel.getOpenMode() == OpenMode.ROOT
-            || (mainFragmentViewModel.getIsCloudOpenMode()
-                && !mainFragmentViewModel.getIsOnCloudRoot()))
+            || mainFragmentViewModel.getOpenMode() == OpenMode.ROOT)
         && !isOtg
         && (mainFragmentViewModel.getListElements().size() == 0
             || !mainFragmentViewModel
@@ -1235,8 +1233,7 @@ public class MainFragment extends Fragment
         }
       } else if (("/").equals(mainFragmentViewModel.getCurrentPath())
           || (mainFragmentViewModel.getHome() != null
-              && mainFragmentViewModel.getHome().equals(mainFragmentViewModel.getCurrentPath()))
-          || mainFragmentViewModel.getIsOnCloudRoot()) {
+              && mainFragmentViewModel.getHome().equals(mainFragmentViewModel.getCurrentPath()))) {
         getMainActivity().exit();
       } else if (OpenMode.DOCUMENT_FILE.equals(mainFragmentViewModel.getOpenMode())
           && !currentFile.getPath().startsWith("content://")) {
@@ -1305,8 +1302,7 @@ public class MainFragment extends Fragment
                     .substring(mainFragmentViewModel.getCurrentPath().indexOf('?')));
           loadlist(path.toString(), true, OpenMode.SMB, false);
         } else loadlist(mainFragmentViewModel.getHome(), false, OpenMode.FILE, false);
-      } else if (("/").equals(mainFragmentViewModel.getCurrentPath())
-          || mainFragmentViewModel.getIsOnCloudRoot()) {
+      } else if (("/").equals(mainFragmentViewModel.getCurrentPath())) {
         requireMainActivity().exit();
       } else if (FileUtils.canGoBack(getContext(), currentFile)) {
         loadlist(

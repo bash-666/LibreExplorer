@@ -396,20 +396,20 @@ public class MainActivity extends PermissionsActivity
               @Override
               public void onComplete() {
                 drawer.refreshDrawer();
-                invalidateFragmentAndBundle(savedInstanceState, false);
+                invalidateFragmentAndBundle(savedInstanceState);
               }
 
               @Override
               public void onError(@NonNull Throwable e) {
                 LOG.error("Error setting up DataUtils", e);
                 drawer.refreshDrawer();
-                invalidateFragmentAndBundle(savedInstanceState, false);
+                invalidateFragmentAndBundle(savedInstanceState);
               }
             });
     initStatusBarResources(findViewById(R.id.drawer_layout));
   }
 
-  public void invalidateFragmentAndBundle(Bundle savedInstanceState, boolean isCloudRefresh) {
+  public void invalidateFragmentAndBundle(Bundle savedInstanceState) {
     if (savedInstanceState == null) {
       if (openProcesses) {
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
@@ -452,15 +452,10 @@ public class MainActivity extends PermissionsActivity
         if (path != null && path.length() > 0) {
           HybridFile file = new HybridFile(OpenMode.UNKNOWN, path);
           file.generateMode(MainActivity.this);
-          if (file.isCloudDriveFile() && dataUtils.getAccounts().size() == 0) {
-            // not ready to serve cloud files
-            goToMain(null);
-          } else if (file.isDirectory(MainActivity.this) && !isCloudRefresh) {
+          if (file.isDirectory(MainActivity.this)) {
             goToMain(path);
           } else {
-            if (!isCloudRefresh) {
-              goToMain(null);
-            }
+            goToMain(null);
             if (file.isSmb() || file.isSftp()) {
               String authorisedPath =
                   SshClientUtils.formatPlainServerPathToAuthorised(dataUtils.getServers(), path);
@@ -471,7 +466,7 @@ public class MainActivity extends PermissionsActivity
             }
             file.openFile(this, true);
           }
-        } else if (!isCloudRefresh) {
+        } else {
           goToMain(null);
         }
       }
@@ -1463,9 +1458,6 @@ public class MainActivity extends PermissionsActivity
     // TODO: https://developer.android.com/reference/android/app/Activity.html#onDestroy%28%29
     closeInteractiveShell();
     NetCopyClientConnectionPool.INSTANCE.shutdown();
-    if (drawer != null && drawer.getBilling() != null) {
-      drawer.getBilling().destroyBillingInstance();
-    }
   }
 
   /** Closes the interactive shell and threads associated */
@@ -1779,7 +1771,7 @@ public class MainActivity extends PermissionsActivity
 
   public void initializeFabActionViews() {
     // NOTE: SpeedDial inverts insert index than FABsmenu
-    FabWithLabelView cloudFab =
+    FabWithLabelView connectionFab =
         initFabTitle(
             R.id.menu_new_cloud, R.string.cloud_connection, R.drawable.ic_cloud_white_24dp);
     FabWithLabelView newFileFab =
@@ -1817,12 +1809,12 @@ public class MainActivity extends PermissionsActivity
 
     floatingActionButton.setOnClickListener(
         view -> {
-          fabButtonClick(cloudFab);
+          fabButtonClick(connectionFab);
         });
     floatingActionButton.setOnFocusChangeListener(new CustomZoomFocusChange());
     floatingActionButton.getMainFab().setOnFocusChangeListener(new CustomZoomFocusChange());
-    floatingActionButton.setNextFocusUpId(cloudFab.getId());
-    floatingActionButton.getMainFab().setNextFocusUpId(cloudFab.getId());
+    floatingActionButton.setNextFocusUpId(connectionFab.getId());
+    floatingActionButton.getMainFab().setNextFocusUpId(connectionFab.getId());
     floatingActionButton.setOnKeyListener(
         (v, keyCode, event) -> {
           if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -1840,7 +1832,7 @@ public class MainActivity extends PermissionsActivity
                     .findViewById(R.id.snackBarActionButton)
                     .requestFocus();
             } else if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER) {
-              fabButtonClick(cloudFab);
+              fabButtonClick(connectionFab);
             } else if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
               onBackPressed();
             } else {
@@ -1849,22 +1841,22 @@ public class MainActivity extends PermissionsActivity
           }
           return true;
         });
-    cloudFab.setNextFocusDownId(floatingActionButton.getMainFab().getId());
-    cloudFab.setNextFocusUpId(newFileFab.getId());
-    cloudFab.setOnFocusChangeListener(new CustomZoomFocusChange());
-    newFileFab.setNextFocusDownId(cloudFab.getId());
+    connectionFab.setNextFocusDownId(floatingActionButton.getMainFab().getId());
+    connectionFab.setNextFocusUpId(newFileFab.getId());
+    connectionFab.setOnFocusChangeListener(new CustomZoomFocusChange());
+    newFileFab.setNextFocusDownId(connectionFab.getId());
     newFileFab.setNextFocusUpId(newFolderFab.getId());
     newFileFab.setOnFocusChangeListener(new CustomZoomFocusChange());
     newFolderFab.setNextFocusDownId(newFileFab.getId());
     newFolderFab.setOnFocusChangeListener(new CustomZoomFocusChange());
   }
 
-  private void fabButtonClick(FabWithLabelView cloudFab) {
+  private void fabButtonClick(FabWithLabelView connectionFab) {
     if (floatingActionButton.isOpen()) {
       floatingActionButton.close(true);
     } else {
       floatingActionButton.open(true);
-      cloudFab.requestFocus();
+      connectionFab.requestFocus();
     }
   }
 
@@ -2010,7 +2002,7 @@ public class MainActivity extends PermissionsActivity
       supportInvalidateOptionsMenu();
     } else if (intent.getAction() != null) {
       checkForExternalIntent(intent);
-      invalidateFragmentAndBundle(null, false);
+      invalidateFragmentAndBundle(null);
 
       if (SDK_INT >= KITKAT) {
         if (intent.getAction().equals(UsbManager.ACTION_USB_DEVICE_DETACHED)) {
@@ -2221,14 +2213,6 @@ public class MainActivity extends PermissionsActivity
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
         .subscribe(() -> drawer.refreshDrawer());
-  }
-
-  /** Cloud plugin connections were removed; kept as a no-op for legacy callers. */
-  public void addConnection(OpenMode service) {}
-
-  public void deleteConnection(OpenMode service) {
-    dataUtils.removeAccount(service);
-    runOnUiThread(drawer::refreshDrawer);
   }
 
   public void initCornersDragListener(boolean destroy, boolean shouldInvokeLeftAndRight) {

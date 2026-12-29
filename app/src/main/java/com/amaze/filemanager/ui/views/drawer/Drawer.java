@@ -53,7 +53,6 @@ import com.amaze.filemanager.ui.fragments.FtpServerFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.QuickAccessesPrefsFragment;
 import com.amaze.filemanager.ui.theme.AppTheme;
-import com.amaze.filemanager.utils.Billing;
 import com.amaze.filemanager.utils.BookSorter;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
@@ -100,12 +99,11 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   public static final int STORAGES_GROUP = 0,
       SERVERS_GROUP = 1,
-      CLOUDS_GROUP = 2,
       FOLDERS_GROUP = 3,
       QUICKACCESSES_GROUP = 4,
       LASTGROUP = 5;
   public static final int[] GROUPS = {
-    STORAGES_GROUP, SERVERS_GROUP, CLOUDS_GROUP, FOLDERS_GROUP, QUICKACCESSES_GROUP, LASTGROUP
+    STORAGES_GROUP, SERVERS_GROUP, FOLDERS_GROUP, QUICKACCESSES_GROUP, LASTGROUP
   };
 
   @NonNull private final MainActivity mainActivity;
@@ -124,7 +122,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
   private CustomNavigationView navView;
   private RelativeLayout drawerHeaderParent;
   private View drawerHeaderLayout, drawerHeaderView;
-  private AppCompatImageView donateImageView;
   private AppCompatImageView telegramImageView;
   private AppCompatImageView instagramImageView;
   private AppCompatTextView appVersion;
@@ -132,7 +129,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
   /** Tablet is defined as 'width > 720dp' */
   private boolean isOnTablet = false;
 
-  private Billing billing;
 
   public Drawer(MainActivity mainActivity) {
     this.mainActivity = mainActivity;
@@ -141,17 +137,14 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     drawerHeaderLayout = mainActivity.getLayoutInflater().inflate(R.layout.drawerheader, null);
     drawerHeaderParent = drawerHeaderLayout.findViewById(R.id.drawer_header_parent);
     drawerHeaderView = drawerHeaderLayout.findViewById(R.id.drawer_header);
-    donateImageView = drawerHeaderLayout.findViewById(R.id.donate);
     telegramImageView = drawerHeaderLayout.findViewById(R.id.telegram);
     instagramImageView = drawerHeaderLayout.findViewById(R.id.instagram);
     appVersion = drawerHeaderLayout.findViewById(R.id.app_version);
     if (BuildConfig.DEBUG) {
       appVersion.setVisibility(View.VISIBLE);
     }
-    donateImageView.setOnClickListener(v -> new Billing(mainActivity));
     telegramImageView.setOnClickListener(v -> Utils.openTelegramURL(mainActivity));
     instagramImageView.setOnClickListener(v -> Utils.openInstagramURL(mainActivity));
-    initDrawerFocusItems();
     /*drawerHeaderView.setOnLongClickListener(
     v -> {
       Intent intent1;
@@ -528,28 +521,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
   }
 
-  private void initDrawerFocusItems() {
-    donateImageView.setOnKeyListener(
-        (v, keyCode, event) -> {
-          if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT) {
-              mainActivity.getAppbar().getAppbarLayout().requestFocus();
-              mainActivity.getAppbar().getToolbar().requestFocus();
-            } else if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER) {
-              new Billing(mainActivity);
-            } else if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-              mainActivity.onBackPressed();
-            } else {
-              return false;
-            }
-          }
-          return true;
-        });
-  }
-
-  public AppCompatImageView getDonateImageView() {
-    return this.donateImageView;
-  }
 
   private void addNewItem(
       Menu menu,
@@ -894,9 +865,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     return secondPath;
   }
 
-  public Billing getBilling() {
-    return this.billing;
-  }
 
   private SpannableString getSpannableText(String text, String freeSpace, String totalSpace) {
 

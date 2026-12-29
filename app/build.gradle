@@ -27,12 +27,11 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.amaze.filemanager"
+        applicationId "com.libreexplorer.app"
         minSdkVersion libs.versions.minSdk.get().toInteger()
         targetSdkVersion libs.versions.targetSdk.get().toInteger()
-        versionCode 125
-        versionName "3.11.3"
-        multiDexEnabled true
+        versionCode 1
+        versionName "1.0.0"
 
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -66,6 +65,7 @@ android {
             signingConfig signingConfigs.release
 
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.cfg'
             buildConfigField "String", "CRYPTO_IV", "\"LxbHiJhhUXcj\""
         }
@@ -76,20 +76,6 @@ android {
         buildConfig true
     }
 
-    flavorDimensions = ['static']
-
-    productFlavors {
-        fdroid {
-            dimension 'static'
-            buildConfigField "boolean", "IS_VERSION_FDROID", "true"
-        }
-
-        play {
-            dimension 'static'
-            buildConfigField "boolean", "IS_VERSION_FDROID", "false"
-            signingConfig signingConfigs.config
-        }
-    }
 
     dependenciesInfo {
         // Disables dependency metadata when building APKs.
@@ -150,7 +136,6 @@ dependencies {
     implementation libs.androidX.palette
     implementation libs.androidX.cardview
     implementation libs.androidX.constraintLayout
-    implementation libs.androidX.multidex //Multiple dex files
     implementation libs.androidX.biometric
     implementation libs.room.runtime
     implementation libs.room.rxjava2
@@ -209,8 +194,7 @@ dependencies {
     implementation libs.libsu.core
     implementation libs.libsu.io
 
-    playImplementation libs.junrar
-    playImplementation libs.google.play.billing
+    implementation libs.junrar
 
     implementation libs.mpAndroidChart//Nice charts and graphs
 
@@ -238,10 +222,6 @@ dependencies {
 
     implementation libs.speedDial
 
-    //Simple library show
-    implementation(libs.aboutLibraries) {
-        transitive = true
-    }
 
     //zip4j: support password-protected zips
     implementation libs.zip4j
@@ -259,9 +239,8 @@ dependencies {
     implementation project(':portscanner')
 
     implementation libs.kotlin.stdlib.jdk8
-    implementation libs.acra.core
     implementation libs.slf4j.api
-    implementation libs.logback.android
+    runtimeOnly libs.slf4j.simple
     testImplementation libs.logback.classic
 
     implementation libs.gson
@@ -283,10 +262,6 @@ configurations.configureEach {
             substitute module('org.hamcrest:hamcrest-library:1.3') using module("org.hamcrest:hamcrest:2.1")
         }
     }
-}
-
-configurations.testImplementation {
-    exclude module: 'logback-android'
 }
 
 tasks.register('supportOldLangCodes')

@@ -35,13 +35,11 @@ import com.amaze.filemanager.adapters.LanguageAdapter;
 import com.amaze.filemanager.ui.activities.superclasses.ThemedActivity;
 import com.amaze.filemanager.ui.dialogs.share.ShareTask;
 import com.amaze.filemanager.ui.theme.AppTheme;
-import com.amaze.filemanager.utils.Billing;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.Utils;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
-import com.mikepenz.aboutlibraries.Libs;
-import com.mikepenz.aboutlibraries.LibsBuilder;
+import androidx.appcompat.app.AlertDialog;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -76,7 +74,6 @@ public class AboutActivity extends ThemedActivity implements View.OnClickListene
   private CollapsingToolbarLayout mCollapsingToolbarLayout;
   private AppCompatTextView mTitleTextView;
   private View mAuthorsDivider, mDeveloper1Divider, mDeveloper2Divider;
-  private Billing billing;
 
   private static final String URL_AUTHOR1_GITHUB = "https://github.com/arpitkh96";
   private static final String URL_AUTHOR2_GITHUB = "https://github.com/VishalNehra";
@@ -235,34 +232,13 @@ public class AboutActivity extends ThemedActivity implements View.OnClickListene
     } else if (v.getId() == R.id.click_layout_changelog) {
       openURL(URL_REPO_CHANGELOG, this);
     } else if (v.getId() == R.id.click_layout_licenses) {
-      LibsBuilder libsBuilder =
-          new LibsBuilder()
-              .withLibraries("apachemina") // Not auto-detected for some reason
-              .withActivityTitle(getString(R.string.libraries))
-              .withAboutIconShown(true)
-              .withAboutVersionShownName(true)
-              .withAboutVersionShownCode(false)
-              .withAboutDescription(getString(R.string.about_amaze))
-              .withAboutSpecial1(getString(R.string.license))
-              .withAboutSpecial1Description(getString(R.string.amaze_license))
-              .withLicenseShown(true);
+      new AlertDialog.Builder(this)
+          .setTitle(R.string.libraries)
+          .setMessage(getString(R.string.about_amaze) + "
 
-      switch (getAppTheme()) {
-        case LIGHT:
-          libsBuilder.withActivityStyle(Libs.ActivityStyle.LIGHT_DARK_TOOLBAR);
-          break;
-        case DARK:
-          libsBuilder.withActivityStyle(Libs.ActivityStyle.DARK);
-          break;
-        case BLACK:
-          libsBuilder.withActivityTheme(R.style.AboutLibrariesTheme_Black);
-          break;
-        default:
-          LogHelper.logOnProductionOrCrash("Incorrect value for switch");
-      }
-
-      libsBuilder.start(this);
-
+" + getString(R.string.amaze_license))
+          .setPositiveButton(android.R.string.ok, null)
+          .show();
     } else if (v.getId() == R.id.text_view_author_1_github) {
       openURL(URL_AUTHOR1_GITHUB, this);
     } else if (v.getId() == R.id.text_view_author_2_github) {
@@ -279,17 +255,7 @@ public class AboutActivity extends ThemedActivity implements View.OnClickListene
       openURL(URL_REPO_XDA, this);
     } else if (v.getId() == R.id.relative_layout_rate) {
       openURL(URL_REPO_RATE, this);
-    } else if (v.getId() == R.id.relative_layout_donate) {
-      billing = new Billing(this);
     }
   }
 
-  @Override
-  protected void onDestroy() {
-    super.onDestroy();
-    LOG.debug("Destroying the manager.");
-    if (billing != null) {
-      billing.destroyBillingInstance();
-    }
-  }
 }

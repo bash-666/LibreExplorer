@@ -34,7 +34,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
-import com.amaze.filemanager.BuildConfig
 import com.amaze.filemanager.R
 import com.amaze.filemanager.application.AppConfig
 import com.amaze.filemanager.fileoperations.filesystem.compressed.ArchivePasswordCache
@@ -275,11 +274,9 @@ class ExtractServiceTest {
      */
     @Test
     fun testExtractRar() {
-        if (BuildConfig.FLAVOR == "play") {
-            performTest(rarfile)
-            assertNull(ShadowToast.getLatestToast())
-            assertNull(ShadowToast.getTextOfLatestToast())
-        }
+        performTest(rarfile)
+        assertNull(ShadowToast.getLatestToast())
+        assertNull(ShadowToast.getTextOfLatestToast())
     }
 
     /**
@@ -450,11 +447,9 @@ class ExtractServiceTest {
      */
     @Test
     fun testExtractMultiVolumeRar() {
-        if (BuildConfig.FLAVOR == "play") {
-            performTest(multiVolumeRarFilePart1)
-            assertNull(ShadowToast.getLatestToast())
-            assertNull(ShadowToast.getTextOfLatestToast())
-        }
+        performTest(multiVolumeRarFilePart1)
+        assertNull(ShadowToast.getLatestToast())
+        assertNull(ShadowToast.getTextOfLatestToast())
     }
 
     /**
@@ -462,12 +457,10 @@ class ExtractServiceTest {
      */
     @Test
     fun testExtractMultiVolumeRarV5() {
-        if (BuildConfig.FLAVOR == "play") {
-            performTest(multiVolumeRarFileV5Part1)
-            ShadowLooper.idleMainLooper()
-            assertNull(ShadowToast.getLatestToast())
-            assertNull(ShadowToast.getTextOfLatestToast())
-        }
+        performTest(multiVolumeRarFileV5Part1)
+        ShadowLooper.idleMainLooper()
+        assertNull(ShadowToast.getLatestToast())
+        assertNull(ShadowToast.getTextOfLatestToast())
     }
 
     /**

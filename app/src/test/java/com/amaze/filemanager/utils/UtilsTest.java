@@ -119,10 +119,7 @@ public class UtilsTest {
       }
     }
 
-    for (OpenMode m :
-        new OpenMode[] {
-          OpenMode.DROPBOX, OpenMode.GDRIVE, OpenMode.ONEDRIVE, OpenMode.SMB, OpenMode.BOX
-        }) {
+    for (OpenMode m : new OpenMode[] {OpenMode.SMB}) {
       file = new HybridFileParcelable("/foo/bar/test.txt");
       file.setMode(m);
       assertNull(Utils.getUriForBaseFile(ApplicationProvider.getApplicationContext(), file));

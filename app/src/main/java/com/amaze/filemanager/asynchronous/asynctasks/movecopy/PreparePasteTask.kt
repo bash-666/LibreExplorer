@@ -119,15 +119,9 @@ class PreparePasteTask(strongRefMain: MainActivity) {
         this.openMode = openMode
         this.filesToCopy = filesToCopy
 
-        val isCloudOrRootMode =
-            openMode == OpenMode.OTG ||
-                openMode == OpenMode.GDRIVE ||
-                openMode == OpenMode.DROPBOX ||
-                openMode == OpenMode.BOX ||
-                openMode == OpenMode.ONEDRIVE ||
-                openMode == OpenMode.ROOT
+        val isOtgOrRootMode = openMode == OpenMode.OTG || openMode == OpenMode.ROOT
 
-        if (isCloudOrRootMode) {
+        if (isOtgOrRootMode) {
             startService(filesToCopy, targetPath, openMode, isMove, isRootMode)
             return
         }

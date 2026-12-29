@@ -42,10 +42,6 @@ public enum OpenMode {
   ROOT,
   OTG,
   DOCUMENT_FILE,
-  GDRIVE,
-  DROPBOX,
-  BOX,
-  ONEDRIVE,
 
   ANDROID_DATA,
   TRASH_BIN;

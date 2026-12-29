@@ -26,7 +26,6 @@ import androidx.lifecycle.ViewModel
 import com.amaze.filemanager.adapters.RecyclerAdapter
 import com.amaze.filemanager.adapters.data.IconDataParcelable
 import com.amaze.filemanager.adapters.data.LayoutElementParcelable
-import com.amaze.filemanager.database.CloudHandler
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode
 import com.amaze.filemanager.filesystem.HybridFileParcelable
 import com.amaze.filemanager.filesystem.files.sort.DirSortBy
@@ -183,26 +182,6 @@ class MainFragmentViewModel : ViewModel() {
         encryptBaseFile?.run {
             encryptBaseFiles.add(this)
         }
-    }
-
-    /**
-     * Check if current path is cloud root path
-     */
-    fun getIsOnCloudRoot(): Boolean {
-        return CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE + "/" == currentPath ||
-            CloudHandler.CLOUD_PREFIX_ONE_DRIVE + "/" == currentPath ||
-            CloudHandler.CLOUD_PREFIX_BOX + "/" == currentPath ||
-            CloudHandler.CLOUD_PREFIX_DROPBOX + "/" == currentPath
-    }
-
-    /**
-     * Check if current openMode is cloud
-     */
-    fun getIsCloudOpenMode(): Boolean {
-        return openMode == OpenMode.GDRIVE ||
-            openMode == OpenMode.DROPBOX ||
-            openMode == OpenMode.BOX ||
-            openMode == OpenMode.ONEDRIVE
     }
 
     /**

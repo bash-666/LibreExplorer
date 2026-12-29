@@ -105,20 +105,9 @@ public class ItemPopupMenu extends PopupMenu implements PopupMenu.OnMenuItemClic
           utilitiesProvider.getAppTheme());
       return true;
     } else if (item.getItemId() == R.id.share) {
-      switch (rowItem.getMode()) {
-        case DROPBOX:
-        case BOX:
-        case GDRIVE:
-        case ONEDRIVE:
-          FileUtils.shareCloudFile(rowItem.desc, rowItem.getMode(), context);
-          break;
-        default:
-          ArrayList<File> arrayList = new ArrayList<>();
-          arrayList.add(new File(rowItem.desc));
-          FileUtils.shareFiles(
-              arrayList, mainActivity, utilitiesProvider.getAppTheme(), accentColor);
-          break;
-      }
+      ArrayList<File> arrayList = new ArrayList<>();
+      arrayList.add(new File(rowItem.desc));
+      FileUtils.shareFiles(arrayList, mainActivity, utilitiesProvider.getAppTheme(), accentColor);
       return true;
     } else if (item.getItemId() == R.id.rename) {
       mainFragment.rename(rowItem.generateBaseFile());

@@ -20,12 +20,18 @@
 
 package com.amaze.filemanager.fileoperations.filesystem.root
 
-object NativeOperations {
-    init {
-        System.loadLibrary("rootoperations")
-    }
+import java.io.File
 
-    /** Whether path file is directory or not  */
+object NativeOperations {
+
+    /** Whether path file is directory or not. Follows symbolic links; false on error. */
     @JvmStatic
-    external fun isDirectory(path: String?): Boolean
+    fun isDirectory(path: String?): Boolean {
+        if (path.isNullOrEmpty()) return false
+        return try {
+            File(path).isDirectory
+        } catch (e: SecurityException) {
+            false
+        }
+    }
 }

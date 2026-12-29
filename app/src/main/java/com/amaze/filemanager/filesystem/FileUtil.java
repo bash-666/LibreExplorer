@@ -38,13 +38,10 @@ import com.amaze.filemanager.application.AppConfig;
 import com.amaze.filemanager.exceptions.NotAllowedException;
 import com.amaze.filemanager.exceptions.OperationWouldOverwriteException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.GenericCopyUtil;
 import com.amaze.filemanager.ui.activities.MainActivity;
-import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.smb.SmbUtil;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -140,8 +137,6 @@ public abstract class FileUtil {
                   }
 
                   String finalFilePath = currentPath + "/" + filename;
-                  DataUtils dataUtils = DataUtils.getInstance();
-
                   HybridFile hFile = new HybridFile(OpenMode.UNKNOWN, currentPath);
                   hFile.generateMode(mainActivity);
 
@@ -195,17 +190,6 @@ public abstract class FileUtil {
                       AppConfig.toast(mainActivity, mainActivity.getString(R.string.not_allowed));
                       emitter.onError(new NotImplementedError());
                       return;
-                    case DROPBOX:
-                    case BOX:
-                    case ONEDRIVE:
-                    case GDRIVE:
-                      OpenMode mode = hFile.getMode();
-
-                      CloudStorage cloudStorage = dataUtils.getAccount(mode);
-                      String path = CloudUtil.stripPath(mode, finalFilePath);
-                      cloudStorage.upload(path, bufferedInputStream, documentFile.length(), true);
-                      retval.add(path);
-                      break;
                     case OTG:
                       DocumentFile documentTargetFile =
                           OTGUtil.getDocumentFile(finalFilePath, mainActivity, true);

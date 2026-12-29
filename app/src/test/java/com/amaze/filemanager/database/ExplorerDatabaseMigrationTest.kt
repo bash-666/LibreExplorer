@@ -27,7 +27,6 @@ import androidx.room.Room
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.amaze.filemanager.fileoperations.filesystem.OpenMode
 import com.amaze.filemanager.shadows.ShadowMultiDex
 import com.amaze.filemanager.test.ShadowPasswordUtil
 import io.reactivex.schedulers.Schedulers
@@ -161,7 +160,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (1," +
-                (OpenMode.GDRIVE.ordinal - 1) +
+                (LEGACY_GDRIVE_ORDINAL - 1) +
                 ",'abcd')",
         )
         db.execSQL(
@@ -174,7 +173,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (2," +
-                (OpenMode.DROPBOX.ordinal - 1) +
+                (LEGACY_DROPBOX_ORDINAL - 1) +
                 ",'efgh')",
         )
         db.execSQL(
@@ -187,7 +186,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (3," +
-                (OpenMode.BOX.ordinal - 1) +
+                (LEGACY_BOX_ORDINAL - 1) +
                 ",'ijkl')",
         )
         db.execSQL(
@@ -200,7 +199,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (4," +
-                (OpenMode.ONEDRIVE.ordinal - 1) +
+                (LEGACY_ONEDRIVE_ORDINAL - 1) +
                 ",'mnop')",
         )
         db.close()
@@ -222,7 +221,7 @@ class ExplorerDatabaseMigrationTest {
         var verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.GDRIVE.ordinal)
+                .findByServiceType(LEGACY_GDRIVE_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(1, verify.id.toLong())
@@ -230,7 +229,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.BOX.ordinal)
+                .findByServiceType(LEGACY_BOX_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(3, verify.id.toLong())
@@ -238,7 +237,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.DROPBOX.ordinal)
+                .findByServiceType(LEGACY_DROPBOX_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(2, verify.id.toLong())
@@ -246,7 +245,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.ONEDRIVE.ordinal)
+                .findByServiceType(LEGACY_ONEDRIVE_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(4, verify.id.toLong())
@@ -271,7 +270,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (1," +
-                (OpenMode.GDRIVE.ordinal) +
+                (LEGACY_GDRIVE_ORDINAL) +
                 ",'abcd')",
         )
         db.execSQL(
@@ -284,7 +283,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (2," +
-                (OpenMode.DROPBOX.ordinal) +
+                (LEGACY_DROPBOX_ORDINAL) +
                 ",'efgh')",
         )
         db.execSQL(
@@ -297,7 +296,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (3," +
-                (OpenMode.BOX.ordinal) +
+                (LEGACY_BOX_ORDINAL) +
                 ",'ijkl')",
         )
         db.execSQL(
@@ -310,7 +309,7 @@ class ExplorerDatabaseMigrationTest {
                 "," +
                 ExplorerDatabase.COLUMN_CLOUD_PERSIST +
                 ") VALUES (4," +
-                (OpenMode.ONEDRIVE.ordinal) +
+                (LEGACY_ONEDRIVE_ORDINAL) +
                 ",'mnop')",
         )
         db.close()
@@ -332,7 +331,7 @@ class ExplorerDatabaseMigrationTest {
         var verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.GDRIVE.ordinal)
+                .findByServiceType(LEGACY_GDRIVE_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(1, verify.id.toLong())
@@ -340,7 +339,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.BOX.ordinal)
+                .findByServiceType(LEGACY_BOX_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(3, verify.id.toLong())
@@ -348,7 +347,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.DROPBOX.ordinal)
+                .findByServiceType(LEGACY_DROPBOX_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(2, verify.id.toLong())
@@ -356,7 +355,7 @@ class ExplorerDatabaseMigrationTest {
         verify =
             explorerDatabase
                 .cloudEntryDao()
-                .findByServiceType(OpenMode.ONEDRIVE.ordinal)
+                .findByServiceType(LEGACY_ONEDRIVE_ORDINAL)
                 .subscribeOn(Schedulers.trampoline())
                 .blockingGet()
         Assert.assertEquals(4, verify.id.toLong())
@@ -366,5 +365,12 @@ class ExplorerDatabaseMigrationTest {
 
     companion object {
         private const val TEST_DB = "explorer-test"
+
+        // Ordinals of the removed cloud OpenMode values, as stored in the cloud table
+        // by older versions; migrations shift the stored service type around them.
+        private const val LEGACY_GDRIVE_ORDINAL = 10
+        private const val LEGACY_DROPBOX_ORDINAL = 11
+        private const val LEGACY_BOX_ORDINAL = 12
+        private const val LEGACY_ONEDRIVE_ORDINAL = 13
     }
 }

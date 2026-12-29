@@ -63,13 +63,10 @@ import com.afollestad.materialdialogs.MaterialDialog;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.adapters.data.LayoutElementParcelable;
 import com.amaze.filemanager.application.AppConfig;
-import com.amaze.filemanager.database.CloudHandler;
 import com.amaze.filemanager.database.CryptHandler;
-import com.amaze.filemanager.fileoperations.exceptions.CloudPluginException;
 import com.amaze.filemanager.fileoperations.exceptions.ShellNotRunningException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.fileoperations.filesystem.root.NativeOperations;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.CryptUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.filesystem.files.GenericCopyUtil;
@@ -89,15 +86,12 @@ import com.amaze.filemanager.filesystem.ssh.Statvfs;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
-import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.OnFileFound;
 import com.amaze.filemanager.utils.Utils;
 import com.amaze.filemanager.utils.smb.SmbUtil;
 import com.amaze.trashbin.TrashBin;
 import com.amaze.trashbin.TrashBinFile;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
-import com.amaze.filemanager.cloudlegacy.types.SpaceAllocation;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -148,8 +142,6 @@ public class HybridFile {
   protected OpenMode mode;
   protected String name;
 
-  private final DataUtils dataUtils = DataUtils.getInstance();
-
   public HybridFile(OpenMode mode, String path) {
     this.path = path;
     this.mode = mode;
@@ -191,14 +183,6 @@ public class HybridFile {
       mode = OpenMode.DOCUMENT_FILE;
     } else if (isCustomPath()) {
       mode = OpenMode.CUSTOM;
-    } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_BOX)) {
-      mode = OpenMode.BOX;
-    } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_ONE_DRIVE)) {
-      mode = OpenMode.ONEDRIVE;
-    } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE)) {
-      mode = OpenMode.GDRIVE;
-    } else if (path.startsWith(CloudHandler.CLOUD_PREFIX_DROPBOX)) {
-      mode = OpenMode.DROPBOX;
     } else if (path.equals("7") || isTrashBin()) {
       mode = OpenMode.TRASH_BIN;
     } else if (context == null) {
@@ -272,28 +256,8 @@ public class HybridFile {
     return mode == OpenMode.DOCUMENT_FILE;
   }
 
-  public boolean isBoxFile() {
-    return mode == OpenMode.BOX;
-  }
-
-  public boolean isDropBoxFile() {
-    return mode == OpenMode.DROPBOX;
-  }
-
-  public boolean isOneDriveFile() {
-    return mode == OpenMode.ONEDRIVE;
-  }
-
-  public boolean isGoogleDriveFile() {
-    return mode == OpenMode.GDRIVE;
-  }
-
   public boolean isAndroidDataDir() {
     return mode == OpenMode.ANDROID_DATA;
-  }
-
-  public boolean isCloudDriveFile() {
-    return isBoxFile() || isDropBoxFile() || isOneDriveFile() || isGoogleDriveFile();
   }
 
   @Nullable
@@ -413,20 +377,6 @@ public class HybridFile {
       case OTG:
         s = OTGUtil.getDocumentFile(path, context, false).length();
         break;
-      case DROPBOX:
-      case BOX:
-      case ONEDRIVE:
-      case GDRIVE:
-        s =
-            Single.fromCallable(
-                    () ->
-                        dataUtils
-                            .getAccount(mode)
-                            .getMetadata(CloudUtil.stripPath(mode, path))
-                            .getSize())
-                .subscribeOn(Schedulers.io())
-                .blockingGet();
-        return s;
       default:
         break;
     }
@@ -692,18 +642,6 @@ public class HybridFile {
       case OTG:
         DocumentFile otgFile = OTGUtil.getDocumentFile(path, context, false);
         return otgFile != null && otgFile.isDirectory();
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        return Single.fromCallable(
-                () ->
-                    dataUtils
-                        .getAccount(mode)
-                        .getMetadata(CloudUtil.stripPath(mode, path))
-                        .getFolder())
-            .subscribeOn(Schedulers.io())
-            .blockingGet();
       case TRASH_BIN:
       default: // also handles the case `FILE`
         File file = getFile();
@@ -791,14 +729,6 @@ public class HybridFile {
             OpenMode.DOCUMENT_FILE,
             file -> totalBytes.addAndGet(FileUtils.getBaseFileSize(file, context)));
         break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        size =
-            FileUtils.folderSizeCloud(
-                mode, dataUtils.getAccount(mode).getMetadata(CloudUtil.stripPath(mode, path)));
-        break;
       case FTP:
       default:
         return 0l;
@@ -830,13 +760,6 @@ public class HybridFile {
       case ROOT:
       case TRASH_BIN:
         size = getFile().getUsableSpace();
-        break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        SpaceAllocation spaceAllocation = dataUtils.getAccount(mode).getAllocation();
-        size = spaceAllocation.getTotal() - spaceAllocation.getUsed();
         break;
       case SFTP:
         final Long returnValue =
@@ -916,13 +839,6 @@ public class HybridFile {
       case ROOT:
       case TRASH_BIN:
         size = getFile().getTotalSpace();
-        break;
-      case DROPBOX:
-      case BOX:
-      case ONEDRIVE:
-      case GDRIVE:
-        SpaceAllocation spaceAllocation = dataUtils.getAccount(mode).getAllocation();
-        size = spaceAllocation.getTotal();
         break;
       case SFTP:
         final Long returnValue =
@@ -1051,16 +967,6 @@ public class HybridFile {
       case DOCUMENT_FILE:
         OTGUtil.getDocumentFiles(
             SafRootHolder.getUriRoot(), path, context, OpenMode.DOCUMENT_FILE, onFileFound);
-        break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        try {
-          CloudUtil.getCloudFiles(path, dataUtils.getAccount(mode), mode, onFileFound);
-        } catch (CloudPluginException e) {
-          LOG.warn("failed to get children file for cloud file", e);
-        }
         break;
       case TRASH_BIN:
       default:
@@ -1209,14 +1115,6 @@ public class HybridFile {
           inputStream = null;
         }
         break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        CloudStorage cloudStorageOneDrive = dataUtils.getAccount(mode);
-        LOG.debug(CloudUtil.stripPath(mode, path));
-        inputStream = cloudStorageOneDrive.download(CloudUtil.stripPath(mode, path));
-        break;
       case TRASH_BIN:
       default:
         try {
@@ -1353,18 +1251,6 @@ public class HybridFile {
       else {
         exists = getFtpFile() != null;
       }
-    } else if (isDropBoxFile()) {
-      CloudStorage cloudStorageDropbox = dataUtils.getAccount(OpenMode.DROPBOX);
-      exists = cloudStorageDropbox.exists(CloudUtil.stripPath(OpenMode.DROPBOX, path));
-    } else if (isBoxFile()) {
-      CloudStorage cloudStorageBox = dataUtils.getAccount(OpenMode.BOX);
-      exists = cloudStorageBox.exists(CloudUtil.stripPath(OpenMode.BOX, path));
-    } else if (isGoogleDriveFile()) {
-      CloudStorage cloudStorageGoogleDrive = dataUtils.getAccount(OpenMode.GDRIVE);
-      exists = cloudStorageGoogleDrive.exists(CloudUtil.stripPath(OpenMode.GDRIVE, path));
-    } else if (isOneDriveFile()) {
-      CloudStorage cloudStorageOneDrive = dataUtils.getAccount(OpenMode.ONEDRIVE);
-      exists = cloudStorageOneDrive.exists(CloudUtil.stripPath(OpenMode.ONEDRIVE, path));
     } else if (isLocal()) {
       exists = getFile().exists();
     } else if (isRoot()) {
@@ -1407,10 +1293,6 @@ public class HybridFile {
         && !isCustomPath()
         && !android.util.Patterns.EMAIL_ADDRESS.matcher(path).matches()
         && (getFile() != null && !getFile().isDirectory())
-        && !isOneDriveFile()
-        && !isGoogleDriveFile()
-        && !isDropBoxFile()
-        && !isBoxFile()
         && !isSftp()
         && !isFtp()
         && !isTrashBin();
@@ -1527,13 +1409,6 @@ public class HybridFile {
         if (parentDirectory.isDirectory()) {
           parentDirectory.createDirectory(getName(context));
         }
-      }
-    } else if (isCloudDriveFile()) {
-      CloudStorage cloudStorageDropbox = dataUtils.getAccount(mode);
-      try {
-        cloudStorageDropbox.createFolder(CloudUtil.stripPath(mode, path));
-      } catch (Exception e) {
-        LOG.warn("failed to create folder for cloud file", e);
       }
     } else if (isTrashBin()) { // do nothing
     } else MakeDirectoryOperation.mkdirs(context, this);
@@ -1986,17 +1861,6 @@ public class HybridFile {
                 path, SafRootHolder.getUriRoot(), activity, OpenMode.DOCUMENT_FILE, false),
             activity,
             activity.getPrefs());
-        break;
-      case DROPBOX:
-      case BOX:
-      case GDRIVE:
-      case ONEDRIVE:
-        Toast.makeText(
-                activity,
-                activity.getResources().getString(R.string.please_wait),
-                Toast.LENGTH_LONG)
-            .show();
-        CloudUtil.launchCloud(this, mode, activity);
         break;
       default:
         FileUtils.openFile(new File(path), activity, activity.getPrefs());

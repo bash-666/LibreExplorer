@@ -1,13 +1,10 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply plugin: 'com.google.devtools.ksp'
-apply plugin: 'org.mozilla.rust-android-gradle.rust-android'
-apply from: "../gradle/setupRustAndroidLocal.gradle"
 
 android {
     namespace "com.amaze.filemanager.fileoperations"
     compileSdkVersion libs.versions.compileSdk.get().toInteger()
-    ndkVersion libs.versions.ndk.get()
     packagingOptions {
         resources {
             excludes += ['proguard-project.txt', 'project.properties', 'META-INF/LICENSE.txt', 'META-INF/LICENSE', 'META-INF/NOTICE.txt', 'META-INF/NOTICE', 'META-INF/DEPENDENCIES.txt', 'META-INF/DEPENDENCIES', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
@@ -16,19 +13,16 @@ android {
 
     defaultConfig {
         minSdkVersion libs.versions.minSdk.get().toInteger()
-        ndkVersion libs.versions.ndk.get()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
 
-		multiDexEnabled true
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            ndk.debugSymbolLevel = 'FULL'
         }
     }
 
@@ -45,34 +39,11 @@ android {
     }
 }
 
-// Rust configuration
-cargo {
-    module = "./"
-    libname = "rootoperations"
-    targets = ["arm", "arm64", "x86", "x86_64"]
-    profile = "release"
-    
-    // Optional: Use cargo and rustc from the path
-    rustcCommand = "rustc"
-    cargoCommand = "cargo"
-    pythonCommand = "python3"
-}
 
 kotlin {
     jvmToolchain(libs.versions.jvmTarget.get().toInteger())
 }
 
-// Ensure Rust libraries are built before Android tasks
-afterEvaluate {
-    android.libraryVariants.all { variant ->
-        variant.outputs.all { output ->
-            def buildTask = tasks.findByName("cargoBuild")
-            if (buildTask) {
-                tasks.getByName("merge${variant.name.capitalize()}JniLibFolders").dependsOn buildTask
-            }
-        }
-    }
-}
 
 dependencies {
     modules {
@@ -103,7 +74,6 @@ dependencies {
     //smb
     implementation libs.jcifs.ng
 
-    implementation libs.androidX.multidex //Multiple dex files
 
     //TODO some libs are not needed
 
@@ -136,8 +106,3 @@ dependencies {
     implementation libs.androidX.appcompat
 }
 
-tasks.matching {
-    it.name.startsWith('cargoBuild')
-}.configureEach {
-    it.dependsOn 'setupRustAndroidLocal'
-}

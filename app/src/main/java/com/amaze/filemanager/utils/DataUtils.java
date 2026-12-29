@@ -31,13 +31,7 @@ import org.slf4j.LoggerFactory;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.adapters.data.LayoutElementParcelable;
 import com.amaze.filemanager.application.AppConfig;
-import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
 import com.amaze.filemanager.models.LanguageModel;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
-import com.amaze.filemanager.cloudlegacy.services.Box;
-import com.amaze.filemanager.cloudlegacy.services.Dropbox;
-import com.amaze.filemanager.cloudlegacy.services.GoogleDrive;
-import com.amaze.filemanager.cloudlegacy.services.OneDrive;
 import com.googlecode.concurrenttrees.radix.ConcurrentRadixTree;
 import com.googlecode.concurrenttrees.radix.node.concrete.DefaultCharArrayNodeFactory;
 import com.googlecode.concurrenttrees.radix.node.concrete.voidvalue.VoidValue;
@@ -73,8 +67,6 @@ public class DataUtils {
 
   private ArrayList<String[]> servers = new ArrayList<>();
   private ArrayList<String[]> books = new ArrayList<>();
-
-  private ArrayList<CloudStorage> accounts = new ArrayList<>(4);
 
   /** List of checked items to persist when drag and drop from one tab to another */
   private ArrayList<LayoutElementParcelable> checkedItemsList;
@@ -232,41 +224,6 @@ public class DataUtils {
     return contains(a, books);
   }
 
-  /*public int containsAccounts(CloudEntry cloudEntry) {
-      return contains(a, accounts);
-  }*/
-
-  /**
-   * Checks whether cloud account of certain type is present or not
-   *
-   * @param serviceType the {@link OpenMode} of account to check
-   * @return the index of account, -1 if not found
-   */
-  public synchronized int containsAccounts(OpenMode serviceType) {
-    int i = 0;
-    for (CloudStorage storage : accounts) {
-
-      switch (serviceType) {
-        case BOX:
-          if (storage instanceof Box) return i;
-          break;
-        case DROPBOX:
-          if (storage instanceof Dropbox) return i;
-          break;
-        case GDRIVE:
-          if (storage instanceof GoogleDrive) return i;
-          break;
-        case ONEDRIVE:
-          if (storage instanceof OneDrive) return i;
-          break;
-        default:
-          return -1;
-      }
-      i++;
-    }
-    return -1;
-  }
-
   public void clear() {
     hiddenfiles = new ConcurrentRadixTree<>(new DefaultCharArrayNodeFactory());
     filesGridOrList = new ConcurrentInvertedRadixTree<>(new DefaultCharArrayNodeFactory());
@@ -275,7 +232,6 @@ public class DataUtils {
     tree = new ConcurrentInvertedRadixTree<>(new DefaultCharArrayNodeFactory());
     servers = new ArrayList<>();
     books = new ArrayList<>();
-    accounts = new ArrayList<>();
   }
 
   public void registerOnDataChangedListener(DataChangeListener l) {
@@ -314,39 +270,6 @@ public class DataUtils {
     }
   }
 
-  public synchronized void removeAccount(OpenMode serviceType) {
-    for (CloudStorage storage : accounts) {
-      switch (serviceType) {
-        case BOX:
-          if (storage instanceof Box) {
-            accounts.remove(storage);
-            return;
-          }
-          break;
-        case DROPBOX:
-          if (storage instanceof Dropbox) {
-            accounts.remove(storage);
-            return;
-          }
-          break;
-        case GDRIVE:
-          if (storage instanceof GoogleDrive) {
-            accounts.remove(storage);
-            return;
-          }
-          break;
-        case ONEDRIVE:
-          if (storage instanceof OneDrive) {
-            accounts.remove(storage);
-            return;
-          }
-          break;
-        default:
-          return;
-      }
-    }
-  }
-
   public void removeServer(int i) {
     synchronized (servers) {
       if (servers.size() > i) servers.remove(i);
@@ -382,10 +305,6 @@ public class DataUtils {
 
       return true;
     }
-  }
-
-  public void addAccount(CloudStorage storage) {
-    accounts.add(storage);
   }
 
   public void addServer(String[] i) {
@@ -440,43 +359,12 @@ public class DataUtils {
     if (books != null) this.books = books;
   }
 
-  public synchronized void setAccounts(ArrayList<CloudStorage> accounts) {
-    if (accounts != null) this.accounts = accounts;
-  }
-
   public synchronized ArrayList<String[]> getServers() {
     return servers;
   }
 
   public synchronized ArrayList<String[]> getBooks() {
     return books;
-  }
-
-  public synchronized ArrayList<CloudStorage> getAccounts() {
-    return accounts;
-  }
-
-  public synchronized CloudStorage getAccount(OpenMode serviceType) {
-    for (CloudStorage storage : accounts) {
-      switch (serviceType) {
-        case BOX:
-          if (storage instanceof Box) return storage;
-          break;
-        case DROPBOX:
-          if (storage instanceof Dropbox) return storage;
-          break;
-        case GDRIVE:
-          if (storage instanceof GoogleDrive) return storage;
-          break;
-        case ONEDRIVE:
-          if (storage instanceof OneDrive) return storage;
-          break;
-        default:
-          LOG.error("Unable to determine service type of storage {}", storage);
-          return null;
-      }
-    }
-    return null;
   }
 
   public boolean isFileHidden(String path) {

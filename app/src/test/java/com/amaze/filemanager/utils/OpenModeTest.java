@@ -20,19 +20,17 @@
 
 package com.amaze.filemanager.utils;
 
-import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.BOX;
+import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.ANDROID_DATA;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.CUSTOM;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.DOCUMENT_FILE;
-import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.DROPBOX;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.FILE;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.FTP;
-import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.GDRIVE;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.NFS;
-import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.ONEDRIVE;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.OTG;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.ROOT;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.SFTP;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.SMB;
+import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.TRASH_BIN;
 import static com.amaze.filemanager.fileoperations.filesystem.OpenMode.UNKNOWN;
 import static java.lang.Integer.MAX_VALUE;
 import static org.junit.Assert.assertEquals;
@@ -56,10 +54,8 @@ public class OpenModeTest {
     assertEquals(ROOT, OpenMode.getOpenMode(7));
     assertEquals(OTG, OpenMode.getOpenMode(8));
     assertEquals(DOCUMENT_FILE, OpenMode.getOpenMode(9));
-    assertEquals(GDRIVE, OpenMode.getOpenMode(10));
-    assertEquals(DROPBOX, OpenMode.getOpenMode(11));
-    assertEquals(BOX, OpenMode.getOpenMode(12));
-    assertEquals(ONEDRIVE, OpenMode.getOpenMode(13));
+    assertEquals(ANDROID_DATA, OpenMode.getOpenMode(10));
+    assertEquals(TRASH_BIN, OpenMode.getOpenMode(11));
     assertThrows(ArrayIndexOutOfBoundsException.class, () -> OpenMode.getOpenMode(-1));
     assertThrows(ArrayIndexOutOfBoundsException.class, () -> OpenMode.getOpenMode(MAX_VALUE));
   }

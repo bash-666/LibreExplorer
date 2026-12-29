@@ -23,7 +23,6 @@ package com.amaze.filemanager.filesystem;
 import static com.amaze.filemanager.ui.activities.MainActivity.TAG_INTENT_FILTER_FAILED_OPS;
 import static com.amaze.filemanager.ui.activities.MainActivity.TAG_INTENT_FILTER_GENERAL;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -39,7 +38,6 @@ import org.slf4j.LoggerFactory;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.fileoperations.exceptions.ShellNotRunningException;
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode;
-import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.filesystem.files.MediaConnectionUtils;
 import com.amaze.filemanager.filesystem.ftp.FtpClientTemplate;
@@ -49,9 +47,7 @@ import com.amaze.filemanager.filesystem.root.MakeFileCommand;
 import com.amaze.filemanager.filesystem.root.RenameFileCommand;
 import com.amaze.filemanager.filesystem.ssh.SFtpClientTemplate;
 import com.amaze.filemanager.filesystem.ssh.SshClientUtils;
-import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.amaze.filemanager.cloudlegacy.interfaces.CloudStorage;
 
 import android.content.Context;
 import android.content.Intent;
@@ -122,7 +118,6 @@ public class Operations {
 
     new AsyncTask<Void, Void, Void>() {
 
-      private DataUtils dataUtils = DataUtils.getInstance();
 
       private Function<DocumentFile, Void> safCreateDirectory =
           input -> {
@@ -198,43 +193,6 @@ public class Operations {
                   OpenMode.DOCUMENT_FILE,
                   false));
           return null;
-        } else if (file.isDropBoxFile()) {
-          CloudStorage cloudStorageDropbox = dataUtils.getAccount(OpenMode.DROPBOX);
-          try {
-            cloudStorageDropbox.createFolder(CloudUtil.stripPath(OpenMode.DROPBOX, file.getPath()));
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make directory in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isBoxFile()) {
-          CloudStorage cloudStorageBox = dataUtils.getAccount(OpenMode.BOX);
-          try {
-            cloudStorageBox.createFolder(CloudUtil.stripPath(OpenMode.BOX, file.getPath()));
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make directory in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isOneDriveFile()) {
-          CloudStorage cloudStorageOneDrive = dataUtils.getAccount(OpenMode.ONEDRIVE);
-          try {
-            cloudStorageOneDrive.createFolder(
-                CloudUtil.stripPath(OpenMode.ONEDRIVE, file.getPath()));
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make directory in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isGoogleDriveFile()) {
-          CloudStorage cloudStorageGdrive = dataUtils.getAccount(OpenMode.GDRIVE);
-          try {
-            cloudStorageGdrive.createFolder(CloudUtil.stripPath(OpenMode.GDRIVE, file.getPath()));
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make directory in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
         } else {
           if (file.isLocal() || file.isRoot()) {
             int mode = checkFolder(new File(file.getParent(context)), context);
@@ -275,7 +233,6 @@ public class Operations {
 
     new AsyncTask<Void, Void, Void>() {
 
-      private DataUtils dataUtils = DataUtils.getInstance();
 
       private Function<DocumentFile, Void> safCreateFile =
           input -> {
@@ -339,63 +296,6 @@ public class Operations {
           }
           errorCallBack.done(file, file.exists());
           return null;
-        } else if (file.isDropBoxFile()) {
-          CloudStorage cloudStorageDropbox = dataUtils.getAccount(OpenMode.DROPBOX);
-          try {
-            byte[] tempBytes = new byte[0];
-            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(tempBytes);
-            cloudStorageDropbox.upload(
-                CloudUtil.stripPath(OpenMode.DROPBOX, file.getPath()),
-                byteArrayInputStream,
-                0l,
-                true);
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make file in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isBoxFile()) {
-          CloudStorage cloudStorageBox = dataUtils.getAccount(OpenMode.BOX);
-          try {
-            byte[] tempBytes = new byte[0];
-            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(tempBytes);
-            cloudStorageBox.upload(
-                CloudUtil.stripPath(OpenMode.BOX, file.getPath()), byteArrayInputStream, 0l, true);
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make file in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isOneDriveFile()) {
-          CloudStorage cloudStorageOneDrive = dataUtils.getAccount(OpenMode.ONEDRIVE);
-          try {
-            byte[] tempBytes = new byte[0];
-            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(tempBytes);
-            cloudStorageOneDrive.upload(
-                CloudUtil.stripPath(OpenMode.ONEDRIVE, file.getPath()),
-                byteArrayInputStream,
-                0l,
-                true);
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make file in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
-        } else if (file.isGoogleDriveFile()) {
-          CloudStorage cloudStorageGdrive = dataUtils.getAccount(OpenMode.GDRIVE);
-          try {
-            byte[] tempBytes = new byte[0];
-            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(tempBytes);
-            cloudStorageGdrive.upload(
-                CloudUtil.stripPath(OpenMode.GDRIVE, file.getPath()),
-                byteArrayInputStream,
-                0l,
-                true);
-            errorCallBack.done(file, true);
-          } catch (Exception e) {
-            LOG.warn("failed to make file in cloud connection", e);
-            errorCallBack.done(file, false);
-          }
         } else if (file.isOtgFile()) {
           if (checkOtgNewFileExists(file, context)) {
             errorCallBack.exists(file);
@@ -465,7 +365,6 @@ public class Operations {
 
     new AsyncTask<Void, Void, Void>() {
 
-      private final DataUtils dataUtils = DataUtils.getInstance();
 
       /**
        * Determines whether double rename is required based on original and new file name regardless
@@ -639,50 +538,6 @@ public class Operations {
                   return result;
                 }
               });
-        } else if (oldFile.isDropBoxFile()) {
-          CloudStorage cloudStorageDropbox = dataUtils.getAccount(OpenMode.DROPBOX);
-          try {
-            cloudStorageDropbox.move(
-                CloudUtil.stripPath(OpenMode.DROPBOX, oldFile.getPath()),
-                CloudUtil.stripPath(OpenMode.DROPBOX, newFile.getPath()));
-            errorCallBack.done(newFile, true);
-          } catch (Exception e) {
-            LOG.warn("failed to rename file in cloud connection", e);
-            errorCallBack.done(newFile, false);
-          }
-        } else if (oldFile.isBoxFile()) {
-          CloudStorage cloudStorageBox = dataUtils.getAccount(OpenMode.BOX);
-          try {
-            cloudStorageBox.move(
-                CloudUtil.stripPath(OpenMode.BOX, oldFile.getPath()),
-                CloudUtil.stripPath(OpenMode.BOX, newFile.getPath()));
-            errorCallBack.done(newFile, true);
-          } catch (Exception e) {
-            LOG.warn("failed to rename file in cloud connection", e);
-            errorCallBack.done(newFile, false);
-          }
-        } else if (oldFile.isOneDriveFile()) {
-          CloudStorage cloudStorageOneDrive = dataUtils.getAccount(OpenMode.ONEDRIVE);
-          try {
-            cloudStorageOneDrive.move(
-                CloudUtil.stripPath(OpenMode.ONEDRIVE, oldFile.getPath()),
-                CloudUtil.stripPath(OpenMode.ONEDRIVE, newFile.getPath()));
-            errorCallBack.done(newFile, true);
-          } catch (Exception e) {
-            LOG.warn("failed to rename file in cloud connection", e);
-            errorCallBack.done(newFile, false);
-          }
-        } else if (oldFile.isGoogleDriveFile()) {
-          CloudStorage cloudStorageGdrive = dataUtils.getAccount(OpenMode.GDRIVE);
-          try {
-            cloudStorageGdrive.move(
-                CloudUtil.stripPath(OpenMode.GDRIVE, oldFile.getPath()),
-                CloudUtil.stripPath(OpenMode.GDRIVE, newFile.getPath()));
-            errorCallBack.done(newFile, true);
-          } catch (Exception e) {
-            LOG.warn("failed to rename file in cloud connection", e);
-            errorCallBack.done(newFile, false);
-          }
         } else if (oldFile.isOtgFile()) {
           if (checkOtgNewFileExists(newFile, context)) {
             errorCallBack.exists(newFile);

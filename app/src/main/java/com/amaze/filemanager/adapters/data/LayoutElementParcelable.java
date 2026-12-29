@@ -152,14 +152,10 @@ public class LayoutElementParcelable implements Parcelable, ComparableParcelable
       switch (mode) {
         case SMB:
         case SFTP:
-        case DROPBOX:
-        case GDRIVE:
-        case ONEDRIVE:
-        case BOX:
           if (!isDirectory
               && (filetype == Icons.IMAGE || filetype == Icons.VIDEO || filetype == Icons.APK)) {
             this.iconData =
-                new IconDataParcelable(IconDataParcelable.IMAGE_FROMCLOUD, path, fallbackIcon);
+                new IconDataParcelable(IconDataParcelable.IMAGE_FROMREMOTE, path, fallbackIcon);
           } else {
             this.iconData = new IconDataParcelable(IconDataParcelable.IMAGE_RES, fallbackIcon);
           }

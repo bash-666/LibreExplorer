@@ -34,8 +34,6 @@ import com.amaze.filemanager.filesystem.HybridFile
 import com.amaze.filemanager.filesystem.HybridFileParcelable
 import com.amaze.filemanager.filesystem.MediaStoreHack
 import com.amaze.filemanager.filesystem.SafRootHolder
-import com.amaze.filemanager.filesystem.cloud.CloudUtil
-import com.amaze.filemanager.utils.DataUtils
 import com.amaze.filemanager.utils.OTGUtil
 import com.amaze.filemanager.utils.ProgressHandler
 import org.slf4j.LoggerFactory
@@ -60,7 +58,6 @@ class GenericCopyUtil(
 ) {
     private var sourceFile: HybridFileParcelable? = null
     private var targetFile: HybridFile? = null
-    private val dataUtils = DataUtils.getInstance()
 
     companion object {
         @JvmStatic
@@ -79,8 +76,7 @@ class GenericCopyUtil(
     }
 
     /**
-     * Starts copy of file Supports : [File], [jcifs.smb.SmbFile], [DocumentFile],
-     * [CloudStorage]
+     * Starts copy of file Supports : [File], [jcifs.smb.SmbFile], [DocumentFile]
      *
      * @param lowOnMemory defines whether system is running low on memory, in which case we'll switch
      *     to using streams instead of channel which maps the whole buffer in memory.
@@ -129,23 +125,11 @@ class GenericCopyUtil(
                             DEFAULT_TRANSFER_QUANTUM,
                         )
                 }
-                sourceFile.isDropBoxFile || sourceFile.isBoxFile ||
-                    sourceFile.isGoogleDriveFile || sourceFile.isOneDriveFile -> {
-                    val openMode = sourceFile.mode
-                    val cloudStorage = dataUtils.getAccount(openMode)
-                    bufferedInputStream =
-                        BufferedInputStream(
-                            cloudStorage.download(
-                                CloudUtil.stripPath(openMode, sourceFile.path),
-                            ),
-                        )
-                }
                 else -> {
                     // source file is neither smb nor otg; getting a channel from direct file
                     val file = File(sourceFile.path)
                     if (FileProperties.isReadable(file)) {
-                        if (targetFile.isCloudDriveFile || lowOnMemory
-                        ) {
+                        if (lowOnMemory) {
                             bufferedInputStream = BufferedInputStream(FileInputStream(file))
                         } else {
                             inChannel = RandomAccessFile(file, "r").channel
@@ -205,17 +189,6 @@ class GenericCopyUtil(
                             targetFile.getOutputStream(context),
                             DEFAULT_TRANSFER_QUANTUM,
                         )
-                }
-                targetFile.isCloudDriveFile -> {
-                    if (bufferedInputStream == null) {
-                        bufferedInputStream =
-                            BufferedInputStream(
-                                sourceFile.getInputStream(context),
-                                DEFAULT_TRANSFER_QUANTUM,
-                            )
-                    }
-                    cloudCopy(targetFile.mode, bufferedInputStream)
-                    return
                 }
                 else -> {
                     val file = File(targetFile.path)
@@ -287,37 +260,6 @@ class GenericCopyUtil(
             // rescan
             targetFile?.let {
                 MediaConnectionUtils.scanFiles(context, arrayOf(it))
-            }
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun cloudCopy(
-        openMode: OpenMode,
-        bufferedInputStream: BufferedInputStream?,
-    ) {
-        val dataUtils = DataUtils.getInstance()
-        val cloudStorage = dataUtils.getAccount(openMode)
-
-        try {
-            if (sourceFile?.mode == openMode) {
-                cloudStorage.copy(
-                    CloudUtil.stripPath(openMode, sourceFile!!.path),
-                    CloudUtil.stripPath(openMode, targetFile!!.path),
-                )
-            } else {
-                cloudStorage.upload(
-                    CloudUtil.stripPath(openMode, targetFile!!.path),
-                    bufferedInputStream!!,
-                    sourceFile!!.getSize(),
-                    true,
-                )
-            }
-        } finally {
-            try {
-                bufferedInputStream?.close()
-            } catch (e: IOException) {
-                LOG.warn("Failed to close BufferedInputStream in cloudCopy", e)
             }
         }
     }

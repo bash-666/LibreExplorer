@@ -690,39 +690,8 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/relative_layout_xda" />
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/image_dev_6_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/material_generic"
-                        app:layout_constraintBottom_toBottomOf="@id/relative_layout_donate"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="@id/relative_layout_donate"
-                        app:srcCompat="@drawable/ic_payment_black_24dp"
 
-                        />
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/donate"
-                        android:textSize="@dimen/material_generic_title"
-                        app:layout_constraintBottom_toBottomOf="@+id/relative_layout_donate"
-                        app:layout_constraintTop_toTopOf="@+id/relative_layout_donate"
-                        app:layout_constraintVertical_chainStyle="packed"
-                        android:layout_marginLeft="@dimen/material_generic_medium"
-                        app:layout_constraintStart_toEndOf="@id/image_dev_4_title"
-                        tools:layout_editor_absoluteX="72dp" />
-
-                    <View
-                        android:id="@+id/relative_layout_donate"
-                        android:layout_width="match_parent"
-                        android:layout_height="72dp"
-                        android:background="?android:attr/selectableItemBackground"
-                        android:onClick="onClick"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/relative_layout_rate" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

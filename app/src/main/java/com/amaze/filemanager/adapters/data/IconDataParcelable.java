@@ -32,7 +32,7 @@ import androidx.annotation.DrawableRes;
  */
 public class IconDataParcelable implements Parcelable {
 
-  public static final int IMAGE_RES = 0, IMAGE_FROMFILE = 1, IMAGE_FROMCLOUD = 2;
+  public static final int IMAGE_RES = 0, IMAGE_FROMFILE = 1, IMAGE_FROMREMOTE = 2;
 
   public final int type;
   public final String path;

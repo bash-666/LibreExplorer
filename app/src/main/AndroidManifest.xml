@@ -208,11 +208,6 @@
             android:label="About"
             />
 
-        <activity android:name=".crashreport.ErrorActivity"
-            android:theme="@style/appCompatBlack"
-            android:configChanges="uiMode"
-            android:label="Error"
-            />
 
 
         <service android:name=".asynchronous.services.ExtractService"
