@@ -55,6 +55,7 @@ android {
             testProguardFile 'tests-proguard.cfg'
             buildConfigField "String", "CRYPTO_IV", "\"LxbHiJhhUXcj\""
             debuggable true //For "debug" banner on icon
+            resConfigs "es", "en"
         }
 
         release {
@@ -308,4 +309,8 @@ repositories {
     google()
     mavenCentral()
     maven { url "https://jitpack.io" }
+}
+
+ksp {
+    arg("room.generateKotlin", "false")
 }

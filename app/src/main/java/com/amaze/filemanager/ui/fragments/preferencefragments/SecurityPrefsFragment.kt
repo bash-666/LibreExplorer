@@ -24,10 +24,10 @@ import android.Manifest
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.hardware.fingerprint.FingerprintManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.biometric.BiometricManager
 import androidx.core.app.ActivityCompat
 import androidx.preference.Preference
 import com.afollestad.materialdialogs.MaterialDialog
@@ -46,7 +46,7 @@ class SecurityPrefsFragment : BasePrefsFragment() {
 
     private var masterPasswordPreference: Preference? = null
     private var keyguardManager: KeyguardManager? = null
-    private var fingerprintManager: FingerprintManager? = null
+    private var biometricManager: BiometricManager? = null
     private val onClickFingerprint =
         Preference.OnPreferenceChangeListener { _, _ ->
             if (ActivityCompat.checkSelfPermission(
@@ -63,7 +63,7 @@ class SecurityPrefsFragment : BasePrefsFragment() {
                     .show()
                 false
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                fingerprintManager?.hasEnrolledFingerprints() == false
+                biometricManager?.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
             ) {
                 Toast.makeText(
                     activity,
@@ -209,10 +209,14 @@ class SecurityPrefsFragment : BasePrefsFragment() {
                 activity.getSystemService(Context.KEYGUARD_SERVICE)
                     as KeyguardManager?
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                fingerprintManager =
-                    activity.getSystemService(Context.FINGERPRINT_SERVICE)
-                        as FingerprintManager?
-                if (fingerprintManager?.isHardwareDetected == true) {
+                biometricManager = BiometricManager.from(activity)
+                val authResult =
+                    biometricManager?.canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_WEAK,
+                    )
+                if (authResult == BiometricManager.BIOMETRIC_SUCCESS ||
+                    authResult == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+                ) {
                     checkBoxFingerprint?.isEnabled = true
                 }
             }
