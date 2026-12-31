@@ -30,3 +30,9 @@ dependencies {
     implementation libs.kotlin.stdlib.jdk8
     implementation libs.xz
 }
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
