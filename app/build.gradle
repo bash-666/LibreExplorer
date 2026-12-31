@@ -1,9 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlin-parcelize'
-apply plugin: "com.mxalbert.gradle.jacoco-android"
-apply plugin: "com.starter.easylauncher"
 apply plugin: 'com.google.devtools.ksp'
 
 android {
@@ -58,7 +55,6 @@ android {
             testProguardFile 'tests-proguard.cfg'
             buildConfigField "String", "CRYPTO_IV", "\"LxbHiJhhUXcj\""
             debuggable true //For "debug" banner on icon
-            enableUnitTestCoverage true
         }
 
         release {
@@ -146,8 +142,6 @@ dependencies {
     //For tests
     testImplementation project(':testShared')
     testImplementation libs.junit//tests the app logic
-    testImplementation libs.robolectric//tests android interaction
-    testImplementation libs.robolectric.shadows.httpclient//tests android interaction
     testImplementation libs.androidX.test.core
     testImplementation libs.androidX.test.runner
     testImplementation libs.androidX.test.rules
@@ -274,8 +268,6 @@ tasks.register('supportOldLangCodes')
         include('strings.xml')
     }
     supportOldLangCodes.dependsOn copyTask
-    rootProject.tasks.named('spotlessJava').configure { dependsOn copyTask }
-    rootProject.tasks.named('spotlessKotlin').configure { dependsOn copyTask }
 }
 
 project.afterEvaluate {
@@ -285,14 +277,6 @@ project.afterEvaluate {
 clean.dependsOn supportOldLangCodes
 clean.mustRunAfter supportOldLangCodes
 
-jacoco {
-    toolVersion = libs.versions.jacoco.get()
-}
-
-tasks.withType(Test).configureEach {
-    jacoco.includeNoLocationClasses = true
-    jacoco.excludes = ['jdk.internal.*']
-}
 
 Properties props = new Properties()
 def propFile = new File('signing.properties')
@@ -321,5 +305,4 @@ repositories {
     google()
     mavenCentral()
     maven { url "https://jitpack.io" }
-    maven { url "https://jcenter.bintray.com" }
 }

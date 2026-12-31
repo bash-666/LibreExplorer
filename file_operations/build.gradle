@@ -80,8 +80,6 @@ dependencies {
     //For tests
     testImplementation project(':testShared')
     testImplementation libs.junit //tests the app logic
-    testImplementation libs.robolectric //tests android interaction
-    testImplementation libs.robolectric.shadows.httpclient //tests android interaction
     testImplementation libs.androidX.test.core
     testImplementation libs.androidX.test.runner
     testImplementation libs.androidX.test.rules

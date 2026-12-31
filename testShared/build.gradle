@@ -10,17 +10,6 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    flavorDimensions = ['static']
-
-    productFlavors {
-        fdroid {
-            dimension 'static'
-        }
-
-        play {
-            dimension 'static'
-        }
-    }
 
     compileOptions {
         sourceCompatibility JavaVersion.toVersion(libs.versions.jvmTarget.get().toInteger())
@@ -48,8 +37,6 @@ dependencies {
 
     // Core testing dependencies
     implementation libs.junit
-    implementation libs.robolectric
-    implementation libs.robolectric.shadows.httpclient
     implementation libs.androidX.test.core
     implementation libs.androidX.test.runner
     implementation libs.androidX.test.rules
